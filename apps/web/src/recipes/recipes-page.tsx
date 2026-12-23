@@ -5,6 +5,7 @@ import { DISH_GROUPS } from '@meal-today/meals-domain';
 
 import { LINK_BUTTON, SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../components/button-styles';
 import { FridgeLayout } from '../meals/components/fridge-layout';
+import { PIN_COLORS, Pin } from '../meals/components/pin';
 import { unbanDish } from '../meals/meal-actions';
 import { today, useDay, useHistory, useRecipeBook } from '../meals/meals';
 import { lastEaten } from '../meals/when';
@@ -16,14 +17,6 @@ const TILTS = [
   '-rotate-[1.5deg]',
   '-rotate-1',
   'rotate-2',
-];
-const PINS = [
-  'bg-[#ffcf3f]',
-  'bg-[#ff7a6b]',
-  'bg-[#5b8def]',
-  'bg-[#9ad86b]',
-  'bg-[#c58cf2]',
-  'bg-[#ff9f45]',
 ];
 
 export default function RecipesPage() {
@@ -81,7 +74,7 @@ export default function RecipesPage() {
                   {section.title}
                 </h2>
               )}
-              <ul className="grid grid-cols-2 gap-x-3.5 gap-y-5">
+              <ul className="grid grid-cols-2 gap-x-3.5 gap-y-6">
                 {section.dishes.map(dish => {
                   const index = dishes.indexOf(dish);
                   const missing = day.missingIngredients.find(ingredient => dish.needs(ingredient));
@@ -93,10 +86,7 @@ export default function RecipesPage() {
                         to={`/recipes/${dish.id.toPrimitives()}`}
                         className={`paper relative flex min-h-24 flex-col gap-0.5 bg-surface px-3 pt-[18px] pb-2.5 font-hand shadow-[0_4px_10px_rgba(35,64,58,0.16)] ${TILTS[index % TILTS.length]} ${missing ? 'opacity-55' : ''}`}
                       >
-                        <span
-                          aria-hidden="true"
-                          className={`-top-2.5 -translate-x-1/2 absolute left-1/2 size-5 rounded-full shadow-[0_2px_3px_rgba(0,0,0,0.25)] ${PINS[index % PINS.length]}`}
-                        />
+                        <Pin color={PIN_COLORS[index % PIN_COLORS.length]} size="small" />
                         <strong className="font-normal text-[22px] text-pen leading-[1.05]">
                           {dish.name.value}
                         </strong>
