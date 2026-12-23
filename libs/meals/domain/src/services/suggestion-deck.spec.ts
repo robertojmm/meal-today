@@ -5,6 +5,7 @@ import * as fc from 'fast-check';
 import { Day } from '../entities/day.aggregate';
 import { Dish } from '../entities/dish.entity';
 import { RecipeBook } from '../entities/recipe-book';
+import { DishGroup } from '../value-objects/dish-group.value-object';
 import { Ingredient } from '../value-objects/ingredient.value-object';
 import { MealDay } from '../value-objects/meal-day.value-object';
 import { RecipeBookId } from '../value-objects/recipe-book-id.value-object';
@@ -105,6 +106,23 @@ describe('SuggestionDeck', () => {
       ['Tortilla con arroz'],
     );
     assert.deepEqual(names(deckOf([omelette, rice], day, [ateDaysAgo(1, omelette)])), ['Tortilla']);
+  });
+
+  test('deals only the dishes of the kind you crave, and with the ingredient too if both', () => {
+    const hake = Dish.create('Merluza con limón', ['merluza', 'limón'], 'fish');
+    const cod = Dish.create('Bacalao con tomate', ['bacalao', 'tomate'], 'fish');
+    const fishDay = today().cravingForGroup(DishGroup.fromString('fish'));
+
+    assert.deepEqual(names(deckOf([omelette, hake, cod], fishDay)).sort(), [
+      'Bacalao con tomate',
+      'Merluza con limón',
+    ]);
+    assert.deepEqual(
+      names(deckOf([omelette, hake, cod], fishDay.cravingFor(Ingredient.fromName('tomate')))),
+      ['Bacalao con tomate'],
+    );
+    assert.equal(deckOf([omelette], fishDay).emptyReason, 'nothing-with-craving');
+    assert.deepEqual(names(deckOf([omelette, hake], fishDay.withoutCravingGroup())).length, 2);
   });
 
   test('deals another order on another day', () => {

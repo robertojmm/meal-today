@@ -18,13 +18,14 @@ const MISSING = 'missing/';
 
 export function snapshotOfDishes(dishes: readonly DishPrimitives[]): Snapshot {
   return new Map(
-    dishes.map(({ id, name, ingredients, bannedAt }) => [
+    dishes.map(({ id, name, ingredients, bannedAt, group }) => [
       recordOf('dish', id),
       {
         created: true,
         name,
         ingredients: [...ingredients],
         bannedAt: bannedAt ?? null,
+        group: group ?? null,
         deleted: null,
       },
     ]),
@@ -37,10 +38,12 @@ export function snapshotOfDay({
   missingIngredients,
   meal,
   craving,
+  cravingGroup,
 }: DayPrimitives): Snapshot {
   const fields: Fields = {
     meal: meal ? { dishId: meal.dishId, dishName: meal.dishName } : null,
     craving: craving ?? null,
+    cravingGroup: cravingGroup ?? null,
   };
 
   for (const id of skipped) {
@@ -101,11 +104,13 @@ export function storedDishes(store: FieldStore): StoredDish[] {
     }
 
     const bannedAt = fields.get('bannedAt')?.value;
+    const group = fields.get('group')?.value;
     const dish: DishPrimitives = {
       id: idOf(record),
       name: name.value,
       ingredients: strings(fields.get('ingredients')?.value),
       ...(typeof bannedAt === 'string' && { bannedAt }),
+      ...(typeof group === 'string' && { group }),
     };
 
     dishes.push({
@@ -140,6 +145,8 @@ export function dayFrom(store: FieldStore, date: string): DayPrimitives {
       day.missingIngredients.push(value);
     } else if (field === 'craving' && typeof value === 'string') {
       day.craving = value;
+    } else if (field === 'cravingGroup' && typeof value === 'string') {
+      day.cravingGroup = value;
     } else if (field === 'meal' && isMeal(value)) {
       day.meal = { dishId: value.dishId, dishName: value.dishName };
     }

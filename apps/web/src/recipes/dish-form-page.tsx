@@ -4,6 +4,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 
 import {
   type Dish,
+  type DishGroupKey,
   DishId,
   DuplicateDishNameException,
   Ingredient,
@@ -20,6 +21,7 @@ import { BackButton } from '../components/back-button';
 import { FIELD_BOX, FIELD_INPUT, LINK_BUTTON, MAIN_BUTTON } from '../components/button-styles';
 import { Icon } from '../components/icon';
 import { FridgeLayout } from '../meals/components/fridge-layout';
+import { GroupChips } from '../meals/components/group-chips';
 import { Magnet, magnetLook } from '../meals/components/magnet';
 import { Note } from '../meals/components/note';
 import { banDish, deleteDish, saveDish, unbanDish } from '../meals/meal-actions';
@@ -58,6 +60,7 @@ function DishForm({ dish }: { dish?: Dish }) {
     dish?.ingredients.map(ingredient => ingredient.name) ?? [],
   );
   const [draft, setDraft] = useState('');
+  const [group, setGroup] = useState<DishGroupKey | undefined>(dish?.group?.key);
   const [problem, setProblem] = useState<Problem>();
   const [isDeleting, setIsDeleting] = useState(false);
   const draftKey = draft.trim() && toMatchingKey(draft);
@@ -104,6 +107,7 @@ function DishForm({ dish }: { dish?: Dish }) {
         id: dish?.id.toPrimitives(),
         name,
         ingredients: draft.trim() ? [...ingredients, ...draft.split(',')] : ingredients,
+        group,
       });
       navigate('/recipes');
     } catch (error) {
@@ -201,6 +205,14 @@ function DishForm({ dish }: { dish?: Dish }) {
               </div>
             )}
             <p className="text-[13px] text-faint leading-snug">{t('dishForm.ingredientsHint')}</p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span id="group-label" className="font-semibold text-[13px] text-faint">
+              {t('dishForm.group')}
+            </span>
+            <GroupChips selected={group} onChange={setGroup} labelledBy="group-label" />
+            <p className="text-[13px] text-faint leading-snug">{t('dishForm.groupHint')}</p>
           </div>
         </Note>
 

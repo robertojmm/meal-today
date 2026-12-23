@@ -2,6 +2,7 @@ import type { Nullish } from '@meal-today/custom-types';
 import { AggregateRoot } from '@meal-today/domain-driven-design-domain';
 
 import { BannedDishException } from '../exceptions/banned-dish.exception';
+import { DishGroup } from '../value-objects/dish-group.value-object';
 import { DishId } from '../value-objects/dish-id.value-object';
 import { Ingredient, uniqueIngredients } from '../value-objects/ingredient.value-object';
 import { MealDay } from '../value-objects/meal-day.value-object';
@@ -18,11 +19,12 @@ export interface DayPrimitives {
   missingIngredients: string[];
   meal?: Nullish<{ dishId: string; dishName: string }>;
   craving?: Nullish<string>;
+  cravingGroup?: Nullish<string>;
 }
 
 /**
  * What was decided on one day: skips, missing ingredients, what you feel like eating and the meal
- * chosen.
+ * chosen. You may feel like an ingredient, a kind of dish, or both: fish with lemon.
  */
 export class Day extends AggregateRoot<MealDay> {
   readonly skipped: readonly DishId[];
@@ -34,6 +36,7 @@ export class Day extends AggregateRoot<MealDay> {
     missingIngredients: readonly Ingredient[] = [],
     readonly meal?: Nullish<ChosenMeal>,
     readonly craving?: Nullish<Ingredient>,
+    readonly cravingGroup?: Nullish<DishGroup>,
   ) {
     super(date);
 
@@ -43,13 +46,21 @@ export class Day extends AggregateRoot<MealDay> {
     this.missingIngredients = uniqueIngredients(missingIngredients);
   }
 
-  static fromPrimitives({ date, skipped, missingIngredients, meal, craving }: DayPrimitives): Day {
+  static fromPrimitives({
+    date,
+    skipped,
+    missingIngredients,
+    meal,
+    craving,
+    cravingGroup,
+  }: DayPrimitives): Day {
     return new Day(
       MealDay.fromString(date),
       skipped.map(DishId.fromString),
       missingIngredients.map(Ingredient.fromName),
       meal && { dishId: DishId.fromString(meal.dishId), dishName: meal.dishName },
       craving ? Ingredient.fromName(craving) : undefined,
+      cravingGroup ? DishGroup.fromString(cravingGroup) : undefined,
     );
   }
 
@@ -61,9 +72,16 @@ export class Day extends AggregateRoot<MealDay> {
     return this.missingIngredients.some(each => each.isSameAs(ingredient));
   }
 
+  get hasCraving(): boolean {
+    return Boolean(this.craving || this.cravingGroup);
+  }
+
   /** Whether the dish fits what you feel like eating: any dish does, unless there is a craving. */
   suits(dish: Dish): boolean {
-    return !this.craving || dish.needs(this.craving);
+    return (
+      (!this.craving || dish.needs(this.craving)) &&
+      (!this.cravingGroup || dish.isIn(this.cravingGroup))
+    );
   }
 
   /** Whether the dish can be dealt today: skips and missing ingredients both rule it out. */
@@ -109,6 +127,14 @@ export class Day extends AggregateRoot<MealDay> {
     return this.with({ craving: undefined });
   }
 
+  cravingForGroup(group: DishGroup): Day {
+    return this.with({ cravingGroup: group });
+  }
+
+  withoutCravingGroup(): Day {
+    return this.with({ cravingGroup: undefined });
+  }
+
   choosing(dish: Dish): Day {
     if (dish.isBanned) {
       throw new BannedDishException(dish.name.value);
@@ -133,6 +159,7 @@ export class Day extends AggregateRoot<MealDay> {
         meal: { dishId: this.meal.dishId.toPrimitives(), dishName: this.meal.dishName },
       }),
       ...(this.craving && { craving: this.craving.toPrimitives() }),
+      ...(this.cravingGroup && { cravingGroup: this.cravingGroup.toPrimitives() }),
     };
   }
 
@@ -141,6 +168,7 @@ export class Day extends AggregateRoot<MealDay> {
     missingIngredients?: readonly Ingredient[];
     meal?: Nullish<ChosenMeal>;
     craving?: Nullish<Ingredient>;
+    cravingGroup?: Nullish<DishGroup>;
   }): Day {
     return new Day(
       this.date,
@@ -148,6 +176,7 @@ export class Day extends AggregateRoot<MealDay> {
       changes.missingIngredients ?? this.missingIngredients,
       'meal' in changes ? changes.meal : this.meal,
       'craving' in changes ? changes.craving : this.craving,
+      'cravingGroup' in changes ? changes.cravingGroup : this.cravingGroup,
     );
   }
 }

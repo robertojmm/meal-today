@@ -1,22 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { type Ingredient, toMatchingKey } from '@meal-today/meals-domain';
+import { type DishGroupKey, type Ingredient, toMatchingKey } from '@meal-today/meals-domain';
 
 import { FIELD_BOX, FIELD_INPUT } from '../components/button-styles';
 import { Icon } from '../components/icon';
+import { GroupChips } from '../meals/components/group-chips';
 import { Magnet } from '../meals/components/magnet';
 
 interface CravingDialogProps {
   isOpen: boolean;
   /** Every ingredient of every dish, repeated as many times as dishes use it. */
   ingredients: readonly Ingredient[];
+  /** The kinds some dish that can be dealt today has. */
+  groups: readonly DishGroupKey[];
+  selectedGroup?: DishGroupKey;
   onPick: (name: string) => void;
+  onPickGroup: (group: DishGroupKey | undefined) => void;
   onClose: () => void;
 }
 
-/** "I feel like something with…": the ingredients most dishes use come first. */
-export function CravingDialog({ isOpen, ingredients, onPick, onClose }: CravingDialogProps) {
+/** "I feel like…": a kind of dish, or an ingredient, the ones most dishes use first. */
+export function CravingDialog({
+  isOpen,
+  ingredients,
+  groups,
+  selectedGroup,
+  onPick,
+  onPickGroup,
+  onClose,
+}: CravingDialogProps) {
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [search, setSearch] = useState('');
@@ -63,6 +76,20 @@ export function CravingDialog({ isOpen, ingredients, onPick, onClose }: CravingD
             <Icon name="close" />
           </button>
         </div>
+        {groups.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <h3 id="craving-kinds" className="font-semibold text-muted text-sm">
+              {t('ideas.kinds')}
+            </h3>
+            <GroupChips
+              groups={groups}
+              selected={selectedGroup}
+              onChange={onPickGroup}
+              labelledBy="craving-kinds"
+            />
+          </div>
+        )}
+        <h3 className="font-semibold text-muted text-sm">{t('ideas.withIngredient')}</h3>
         <label className={`h-12 px-3.5 ${FIELD_BOX}`}>
           <span className="sr-only">{t('ideas.searchIngredient')}</span>
           <input

@@ -10,7 +10,7 @@ const MAX_ROUNDS = 8;
  * Makes the changes the server decides by itself after a push, and applies them to the store:
  *
  * - Two live dishes with the same name merge into the older one. The other is deleted, pointing to it,
- *   its ingredients join the older one's, and being banned wins.
+ *   its ingredients join the older one's, being banned wins, and so does having a kind.
  * - Days that skipped or chose a merged dish point to the dish it was merged into.
  *
  * Each round is stamped apart, as a change may follow from the previous one. Settling a settled store
@@ -62,6 +62,10 @@ function mergeClashes(store: FieldStore, hlc: string): FieldChange[] {
     }
     if (bannedAt && !kept.dish.bannedAt) {
       changes.push({ record, field: 'bannedAt', value: bannedAt, hlc });
+    }
+    const kind = merged.find(({ dish }) => dish.group)?.dish.group;
+    if (kind && !kept.dish.group) {
+      changes.push({ record, field: 'group', value: kind, hlc });
     }
     for (const { dish } of merged) {
       const other = recordOf('dish', dish.id);

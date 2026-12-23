@@ -40,6 +40,33 @@ describe('MealsStore', () => {
     assert.equal(await store.isWelcomed(), true);
   });
 
+  test('keeps the kind of the dishes picked, and gives one once to the older dishes', async () => {
+    const { store } = newStore();
+    const old = Dish.create('Tortilla de patatas', ['huevos']);
+    const mine = Dish.create('Sopa de mi abuela');
+
+    await store.addDishes([{ name: 'Merluza', ingredients: [], group: 'fish' }]);
+    for (const dish of [old, mine]) {
+      await store.changeRecipeBook(dish.id, book => book.withDish(dish));
+    }
+    const groupOf = (key: string) => (key === old.name.key ? 'eggs-veg' : undefined);
+    await store.fillGroups(groupOf);
+
+    const kinds = async () =>
+      Object.fromEntries((await store.recipeBook()).dishes.map(d => [d.name.value, d.group?.key]));
+    assert.deepEqual(await kinds(), {
+      Merluza: 'fish',
+      'Tortilla de patatas': 'eggs-veg',
+      'Sopa de mi abuela': undefined,
+    });
+
+    await store.changeRecipeBook(old.id, book =>
+      book.withDish(book.get(old.id).inGroup(undefined)),
+    );
+    await store.fillGroups(groupOf);
+    assert.equal((await kinds())['Tortilla de patatas'], undefined);
+  });
+
   test('the first launch is over once skipped, or if there were dishes already', async () => {
     const skipped = newStore().store;
     const used = newStore().store;

@@ -2,6 +2,7 @@ import { Uuid } from '@meal-today/domain-driven-design-domain';
 import {
   Day,
   Dish,
+  DishGroup,
   type DishId,
   type DishPrimitives,
   type MealDay,
@@ -31,6 +32,7 @@ export const CLOCK = 'clock';
 const STARTED = 'started';
 /** Set once the aggregates saved before syncing existed have been turned into fields. */
 const FIELDS_READY = 'fields-ready';
+const GROUPS_FILLED = 'groups-filled';
 
 /**
  * Loads and saves the aggregates kept on the device. A change to the recipe book is checked against
@@ -66,13 +68,15 @@ export class MealsStore {
   }
 
   /** Adds the dishes picked from the catalogue, but those whose name the recipe book already has. */
-  async addDishes(picked: readonly { name: string; ingredients: readonly string[] }[]) {
+  async addDishes(
+    picked: readonly { name: string; ingredients: readonly string[]; group?: string }[],
+  ) {
     return this.write(async () => {
       let book = await this.recipeBook();
       const added: DishPrimitives[] = [];
 
-      for (const { name, ingredients } of picked) {
-        const dish = Dish.create(name, ingredients);
+      for (const { name, ingredients, group } of picked) {
+        const dish = Dish.create(name, ingredients, group);
 
         if (!book.dishes.some(each => each.name.isSameAs(dish.name))) {
           book = book.withDish(dish);
@@ -84,6 +88,30 @@ export class MealsStore {
       await this.welcome();
 
       return added.length;
+    });
+  }
+
+  /**
+   * Gives a kind to the dishes saved before there were kinds, when the catalogue has one for their
+   * name: the starter pack of the first versions came from it. Once per device.
+   */
+  async fillGroups(groupOf: (nameKey: string) => string | undefined): Promise<void> {
+    await this.write(async () => {
+      if (await this.database.settings.get(GROUPS_FILLED)) {
+        return;
+      }
+      for (const before of await this.database.dishes.toArray()) {
+        const dish = Dish.fromPrimitives(before);
+        const group = dish.group ? undefined : groupOf(dish.name.key);
+
+        if (group) {
+          const after = dish.inGroup(DishGroup.fromString(group)).toPrimitives();
+
+          await this.database.dishes.put(after);
+          await this.record(snapshotOfDishes([before]), snapshotOfDishes([after]));
+        }
+      }
+      await this.database.settings.put({ key: GROUPS_FILLED, value: new Date().toISOString() });
     });
   }
 

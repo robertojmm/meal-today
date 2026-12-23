@@ -47,7 +47,7 @@ function savedOn(
 }
 
 describe('settle', () => {
-  test('merges two dishes with the same name into the older one', () => {
+  test('merges two dishes with the same name into the older one, which takes the kind it lacks', () => {
     const store = FieldStore.of([
       ...savedOn(
         PHONE,
@@ -63,6 +63,7 @@ describe('settle', () => {
             name: 'tortilla ',
             ingredients: ['patatas', 'huevo'],
             bannedAt: '2026-12-20T10:00:00.000Z',
+            group: 'eggs-veg',
           },
         ]),
         snapshotOfDay({
@@ -82,6 +83,7 @@ describe('settle', () => {
         name: 'Tortilla',
         ingredients: ['huevos', 'patatas'],
         bannedAt: '2026-12-20T10:00:00.000Z',
+        group: 'eggs-veg',
       },
     ]);
     assert.equal(store.value(`dish/${NEWER}`, 'mergedInto'), OLDER);

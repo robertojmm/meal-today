@@ -2,6 +2,8 @@ import {
   Day,
   type DayPrimitives,
   Dish,
+  DishGroup,
+  type DishGroupKey,
   DishId,
   DishName,
   type DishPrimitives,
@@ -12,6 +14,7 @@ import {
 } from '@meal-today/meals-domain';
 
 import type { MealsStore } from './device/meals-store';
+import type { PickedDish } from './dish-catalogue';
 import { change, mealsStore } from './meals';
 
 /** How things were before a change to today's ideas, to put them back with "undo". */
@@ -83,6 +86,16 @@ export const craveIngredient = (date: MealDay, name: string) =>
 export const stopCraving = (date: MealDay) =>
   change(store => changeDay(store, date, day => day.withoutCraving()));
 
+export const craveGroup = (date: MealDay, group: DishGroupKey) =>
+  change(store => changeDay(store, date, day => day.cravingForGroup(DishGroup.fromString(group))));
+
+export const stopCravingGroup = (date: MealDay) =>
+  change(store => changeDay(store, date, day => day.withoutCravingGroup()));
+
+/** Both filters off: whatever there is. */
+export const stopCravings = (date: MealDay) =>
+  change(store => changeDay(store, date, day => day.withoutCraving().withoutCravingGroup()));
+
 export const chooseDish = (date: MealDay, id: DishId) =>
   change(async store => {
     const dish = (await store.recipeBook()).get(id);
@@ -105,10 +118,11 @@ export interface DishInput {
   id?: string;
   name: string;
   ingredients: readonly string[];
+  group?: DishGroupKey;
 }
 
 /** Adds a dish or changes one; the recipe book refuses a name another dish already has. */
-export const saveDish = ({ id, name, ingredients }: DishInput) =>
+export const saveDish = ({ id, name, ingredients, group }: DishInput) =>
   change(async store => {
     const dishId = id ? DishId.fromString(id) : DishId.generate();
     const book = await store.changeRecipeBook(dishId, current => {
@@ -118,6 +132,7 @@ export const saveDish = ({ id, name, ingredients }: DishInput) =>
         DishName.fromString(name),
         ingredients.map(Ingredient.fromName),
         before?.bannedAt,
+        group ? DishGroup.fromString(group) : undefined,
       );
 
       return current.withDish(dish);
@@ -127,9 +142,8 @@ export const saveDish = ({ id, name, ingredients }: DishInput) =>
   });
 
 /** Dishes picked from the catalogue; those already in the recipe book are left out. */
-export const addFromCatalogue = (
-  picked: readonly { name: string; ingredients: readonly string[] }[],
-) => change(store => store.addDishes(picked));
+export const addFromCatalogue = (picked: readonly PickedDish[]) =>
+  change(store => store.addDishes(picked));
 
 /** The first launch is over without picking anything. */
 export const skipWelcome = () => change(store => store.welcome());

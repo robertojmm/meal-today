@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import { InvalidDishGroupException } from '../exceptions/invalid-dish-group.exception';
 import { TooManyIngredientsException } from '../exceptions/too-many-ingredients.exception';
+import { DishGroup } from '../value-objects/dish-group.value-object';
 import { DishName } from '../value-objects/dish-name.value-object';
 import { Ingredient } from '../value-objects/ingredient.value-object';
 import { Dish, MAX_INGREDIENTS } from './dish.entity';
@@ -59,6 +61,27 @@ describe('Dish', () => {
     assert.ok(changed.isEqualTo(dish));
     assert.equal(changed.name.value, 'Pasta carbonara');
     assert.equal(changed.ingredients.length, 3);
+  });
+
+  test('may be of a kind, which it keeps through every change', () => {
+    const fish = DishGroup.fromString('fish');
+    const hake = Dish.create('Merluza en salsa verde', ['merluza'], 'fish');
+    const changed = hake
+      .renamed(DishName.fromString('Merluza'))
+      .withIngredients([Ingredient.fromName('ajo')])
+      .banned(BANNED_AT)
+      .unbanned();
+
+    assert.ok(changed.isIn(fish));
+    assert.equal(changed.isIn(DishGroup.fromString('meat')), false);
+    assert.equal(Dish.create('Sobras').isIn(fish), false);
+    assert.equal(hake.inGroup(undefined).group, undefined);
+    assert.equal(Dish.fromPrimitives(hake.toPrimitives()).group?.key, 'fish');
+    assert.equal('group' in Dish.create('Sobras').toPrimitives(), false);
+  });
+
+  test('refuses a kind that does not exist', () => {
+    assert.throws(() => Dish.create('Sobras', [], 'dessert'), InvalidDishGroupException);
   });
 
   test('goes to primitives and back', () => {

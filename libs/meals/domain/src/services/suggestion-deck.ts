@@ -17,7 +17,7 @@ export type EmptyDeckReason = 'no-dishes' | 'all-banned' | 'nothing-with-craving
 /**
  * The dishes suggested today, in the order they are dealt. Each dish gets its own random number from
  * the seed, so skipping one leaves the order of the rest as it was. A craving keeps only the dishes
- * with that ingredient.
+ * with that ingredient, of that kind, or both.
  */
 export class SuggestionDeck {
   readonly dishes: readonly Dish[];
@@ -57,7 +57,7 @@ export class SuggestionDeck {
       return 'all-banned';
     }
 
-    return this.day.craving && this.allowed.length > 0 ? 'nothing-with-craving' : 'nothing-left';
+    return this.day.hasCraving && this.allowed.length > 0 ? 'nothing-with-craving' : 'nothing-left';
   }
 
   weightOf(dish: Dish): number {

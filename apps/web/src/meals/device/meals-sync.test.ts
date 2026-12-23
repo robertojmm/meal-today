@@ -7,7 +7,7 @@ import Dexie from 'dexie';
 import { Clock } from '@meal-today/domain-driven-design-application';
 import { PullChangesQuery, PushChangesUseCase } from '@meal-today/meals-application';
 import { ImmediateUnitOfWork, InMemoryFields } from '@meal-today/meals-application/testing';
-import { Dish, Ingredient, MealDay } from '@meal-today/meals-domain';
+import { Dish, DishGroup, Ingredient, MealDay } from '@meal-today/meals-domain';
 import type { FieldChange } from '@meal-today/meals-sync';
 
 import { MealsDatabase } from './meals-database';
@@ -174,6 +174,17 @@ describe('MealsSync', () => {
     await phone.sync();
     await laptop.sync();
     assert.deepEqual(await dishesOf(laptop), [{ name: 'Tortilla', ingredients: ['huevos'] }]);
+  });
+
+  test('the kind of a dish, and a craving for a kind, reach the other device', async () => {
+    later();
+    await phone.store.addDishes([{ name: 'Merluza', ingredients: ['merluza'], group: 'fish' }]);
+    await changeToday(phone, day => day.cravingForGroup(DishGroup.fromString('fish')));
+    await phone.sync();
+    await laptop.sync();
+
+    assert.equal((await laptop.store.recipeBook()).dishes[0]?.group?.key, 'fish');
+    assert.equal((await laptop.store.day(TODAY)).cravingGroup?.key, 'fish');
   });
 
   test('the outbox keeps only the latest change of each field', async () => {

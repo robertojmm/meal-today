@@ -5,6 +5,7 @@ import { MealDay } from '@meal-today/meals-domain';
 import { queryClient } from '../api/query-client';
 import { MealsDatabase } from './device/meals-database';
 import { MealsStore } from './device/meals-store';
+import { catalogueGroupOf } from './dish-catalogue';
 import { syncSoon } from './sync';
 
 export const mealsDatabase = new MealsDatabase();
@@ -14,7 +15,7 @@ let started: Promise<void> | undefined;
 
 /** Gets the data on the device ready, once. */
 export function startMeals(): Promise<void> {
-  started ??= mealsStore.start();
+  started ??= mealsStore.start().then(() => mealsStore.fillGroups(catalogueGroupOf));
 
   return started;
 }

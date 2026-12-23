@@ -113,8 +113,9 @@ describe('Meals sync API', () => {
   test('two devices end up with the same dishes and days', async () => {
     const cookie = await signUp(url, 'household');
 
+    const tortilla = dish(TORTILLA, 'Tortilla', ['huevos', 'patatas'], stamp(5000));
     const phone = await push(cookie, [
-      ...dish(TORTILLA, 'Tortilla', ['huevos', 'patatas'], stamp(5000)),
+      ...tortilla,
       { record: 'dish/not-an-id', field: 'name', value: 'Pisto', hlc: stamp(5000) },
       {
         record: 'day/2026-12-23',
@@ -125,7 +126,7 @@ describe('Meals sync API', () => {
     ]);
     assert.deepEqual(
       phone.results.map(({ status }) => status),
-      ['accepted', 'accepted', 'accepted', 'accepted', 'accepted', 'rejected', 'accepted'],
+      [...tortilla.map(() => 'accepted'), 'rejected', 'accepted'],
     );
     assert.ok(Math.abs(phone.serverTime - Date.now()) < 10_000);
 

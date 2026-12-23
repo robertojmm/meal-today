@@ -9,7 +9,7 @@ import { LINK_BUTTON, MAIN_BUTTON } from '../components/button-styles';
 import { Icon } from '../components/icon';
 import { Logo } from '../components/logo';
 import { FridgeLayout } from '../meals/components/fridge-layout';
-import { type CatalogueDish, catalogueFor } from '../meals/dish-catalogue';
+import { type CatalogueDish, catalogueFor, type PickedDish } from '../meals/dish-catalogue';
 import { addFromCatalogue, skipWelcome } from '../meals/meal-actions';
 import { useRecipeBook } from '../meals/meals';
 
@@ -24,13 +24,13 @@ export default function CataloguePage() {
   const navigate = useNavigate();
   const isWelcome = useLocation().pathname === '/welcome';
   const book = useRecipeBook();
-  const [picked, setPicked] = useState<ReadonlyMap<string, CatalogueDish>>(new Map());
+  const [picked, setPicked] = useState<ReadonlyMap<string, PickedDish>>(new Map());
   const [isSaving, setIsSaving] = useState(false);
   const groups = catalogueFor(i18n.resolvedLanguage);
   const has = (dish: CatalogueDish) =>
     book.dishes.some(each => each.name.isSameAs(DishName.fromString(dish.name)));
 
-  const toggle = (dish: CatalogueDish) =>
+  const toggle = (dish: PickedDish) =>
     setPicked(current => {
       const next = new Map(current);
 
@@ -70,8 +70,10 @@ export default function CataloguePage() {
       </p>
 
       {groups.map(group => (
-        <section key={group.name} aria-label={group.name} className="mt-7">
-          <h2 className="font-semibold text-muted text-sm uppercase tracking-wide">{group.name}</h2>
+        <section key={group.group} aria-label={t(`groups.${group.group}`)} className="mt-7">
+          <h2 className="font-semibold text-muted text-sm uppercase tracking-wide">
+            {t(`groups.${group.group}`)}
+          </h2>
           <ul className="mt-3 grid grid-cols-2 gap-3">
             {group.dishes.map((dish, index) => {
               const isThere = has(dish);
@@ -83,7 +85,7 @@ export default function CataloguePage() {
                     type="button"
                     aria-pressed={isThere || isPicked}
                     disabled={isThere}
-                    onClick={() => toggle(dish)}
+                    onClick={() => toggle({ ...dish, group: group.group })}
                     className={`paper relative flex h-full min-h-24 w-full cursor-pointer flex-col gap-0.5 border-[2.5px] px-3 pt-3 pb-2.5 text-left font-hand shadow-[0_4px_10px_rgba(35,64,58,0.14)] transition-transform active:scale-[0.98] disabled:cursor-default ${TILTS[index % TILTS.length]} ${
                       isPicked ? 'border-ink bg-[#fff3a8]' : 'border-transparent bg-surface'
                     } ${isThere ? 'opacity-55' : ''}`}

@@ -4,6 +4,7 @@ import { Uuid } from '@meal-today/domain-driven-design-domain';
 import {
   Day,
   type DayPrimitives,
+  DISH_GROUPS,
   Dish,
   DishName,
   type DishPrimitives,
@@ -83,6 +84,7 @@ export const dishArbitrary: fc.Arbitrary<DishPrimitives> = fc
       name: fc.constantFrom(...NAMES),
       ingredients: ingredientsArbitrary,
       bannedAt: fc.constantFrom('2026-12-01T10:00:00.000Z', '2026-12-02T10:00:00.000Z'),
+      group: fc.constantFrom(...DISH_GROUPS),
     },
     { requiredKeys: ['id', 'name', 'ingredients'] },
   )
@@ -114,6 +116,7 @@ export const dayArbitrary: fc.Arbitrary<DayPrimitives> = fc
         dishName: fc.constantFrom(...NAMES),
       }),
       craving: fc.constantFrom(...INGREDIENTS),
+      cravingGroup: fc.constantFrom(...DISH_GROUPS),
     },
     { requiredKeys: ['date', 'skipped', 'missingIngredients'] },
   )

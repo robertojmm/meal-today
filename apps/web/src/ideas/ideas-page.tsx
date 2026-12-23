@@ -12,6 +12,7 @@ import { Note } from '../meals/components/note';
 import {
   banDish,
   chooseDish,
+  craveGroup,
   craveIngredient,
   forgetSkips,
   haveIngredient,
@@ -20,6 +21,8 @@ import {
   type Snapshot,
   skipDish,
   stopCraving,
+  stopCravingGroup,
+  stopCravings,
   takeSnapshot,
 } from '../meals/meal-actions';
 import { today, useDay, useHistory, useRecipeBook } from '../meals/meals';
@@ -106,9 +109,20 @@ export default function IdeasPage() {
       </header>
 
       <div aria-live="polite" className="mt-3 flex min-h-10 flex-wrap items-center gap-1.5">
-        {day.craving || day.missingIngredients.length > 0 ? (
+        {day.hasCraving || day.missingIngredients.length > 0 ? (
           <>
             <span className="font-semibold text-[13px] text-muted">{t('ideas.refining')}</span>
+            {day.cravingGroup && (
+              <button
+                type="button"
+                onClick={() => act(() => stopCravingGroup(date))}
+                aria-label={t('ideas.removeKind', { name: t(`groups.${day.cravingGroup.key}`) })}
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] bg-ink px-2.5 font-semibold text-raised text-sm"
+              >
+                {t(`groups.${day.cravingGroup.key}`)}
+                <Icon name="close" className="size-3.5" />
+              </button>
+            )}
             {day.craving && (
               <button
                 type="button"
@@ -168,7 +182,8 @@ export default function IdeasPage() {
               <EmptyDeck
                 reason={deck.emptyReason}
                 craving={day.craving?.name}
-                onStopCraving={() => act(() => stopCraving(date))}
+                kind={day.cravingGroup && t(`groups.${day.cravingGroup.key}`)}
+                onStopCraving={() => act(() => stopCravings(date))}
                 onStartAgain={() => act(() => forgetSkips(date))}
               />
             )}
@@ -217,9 +232,21 @@ export default function IdeasPage() {
         ingredients={book.available
           .flatMap(each => each.ingredients)
           .filter(ingredient => !day.isMissing(ingredient))}
+        groups={[
+          ...new Set(
+            book.dishes
+              .filter(each => day.allows(each))
+              .flatMap(each => (each.group ? [each.group.key] : [])),
+          ),
+        ]}
+        selectedGroup={day.cravingGroup?.key}
         onPick={name => {
           setIsCravingOpen(false);
           act(() => craveIngredient(date, name));
+        }}
+        onPickGroup={group => {
+          setIsCravingOpen(false);
+          act(() => (group ? craveGroup(date, group) : stopCravingGroup(date)));
         }}
         onClose={() => setIsCravingOpen(false)}
       />
@@ -230,11 +257,12 @@ export default function IdeasPage() {
 interface EmptyDeckProps {
   reason: SuggestionDeck['emptyReason'];
   craving?: string;
+  kind?: string;
   onStopCraving: () => void;
   onStartAgain: () => void;
 }
 
-function EmptyDeck({ reason, craving, onStopCraving, onStartAgain }: EmptyDeckProps) {
+function EmptyDeck({ reason, craving, kind, onStopCraving, onStartAgain }: EmptyDeckProps) {
   const { t } = useTranslation();
   const action =
     'mt-3 font-sans font-semibold text-base underline underline-offset-4 cursor-pointer';
@@ -260,7 +288,11 @@ function EmptyDeck({ reason, craving, onStopCraving, onStartAgain }: EmptyDeckPr
     return (
       <>
         <h1 className="text-[36px] text-negative leading-[1.05]">
-          {t('ideas.empty.nothingWith', { name: craving })}
+          {kind
+            ? craving
+              ? t('ideas.empty.nothingOfKindWith', { kind, name: craving })
+              : t('ideas.empty.nothingOfKind', { kind })
+            : t('ideas.empty.nothingWith', { name: craving })}
         </h1>
         <button type="button" onClick={onStopCraving} className={action}>
           {t('ideas.showTheRest')}

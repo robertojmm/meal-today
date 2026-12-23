@@ -5,6 +5,7 @@ import {
   DishId,
   DishName,
   Ingredient,
+  isDishGroupKey,
   MAX_INGREDIENTS,
   ShoppingList,
 } from '@meal-today/meals-domain';
@@ -31,6 +32,8 @@ const isIngredients: Rule = value =>
   Array.isArray(value) &&
   value.length <= MAX_INGREDIENTS &&
   value.every(each => typeof each === 'string' && Boolean(Ingredient.fromName(each)));
+const isGroup: Rule = value =>
+  isNothing(value) || (typeof value === 'string' && isDishGroupKey(value));
 const isMeal: Rule = value =>
   isNothing(value) ||
   (typeof value === 'object' &&
@@ -52,6 +55,7 @@ const DISH_FIELDS: Record<string, Rule> = {
   name: isName,
   ingredients: isIngredients,
   bannedAt: isDate,
+  group: isGroup,
   deleted: isTrue,
 };
 
@@ -62,6 +66,7 @@ function ruleOf(record: string, field: string): Rule | undefined {
   if (record.startsWith('day/')) {
     if (field === 'meal') return isMeal;
     if (field === 'craving') return isText;
+    if (field === 'cravingGroup') return isGroup;
     if (field.startsWith('skipped/')) return isTrue;
     if (field.startsWith('missing/')) return isIngredientAt('missing/');
     return undefined;

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { BannedDishException } from '../exceptions/banned-dish.exception';
+import { DishGroup } from '../value-objects/dish-group.value-object';
 import { Ingredient } from '../value-objects/ingredient.value-object';
 import { MealDay } from '../value-objects/meal-day.value-object';
 import { Day } from './day.aggregate';
@@ -83,6 +84,14 @@ describe('Day', () => {
     const craving = today().cravingFor(Ingredient.fromName('Queso')).toPrimitives();
 
     assert.equal(craving.craving, 'Queso');
+
+    const both = today()
+      .cravingForGroup(DishGroup.fromString('fish'))
+      .cravingFor(Ingredient.fromName('limón'))
+      .toPrimitives();
+
+    assert.equal(both.cravingGroup, 'fish');
+    assert.deepEqual(Day.fromPrimitives(both).toPrimitives(), both);
     assert.deepEqual(Day.fromPrimitives(craving).toPrimitives(), craving);
   });
 });

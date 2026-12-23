@@ -104,17 +104,29 @@ describe('PushChangesUseCase', () => {
       { record: 'day/2026-12-23', field: 'skipped/not-an-id', value: true, hlc },
       { record: 'shopping/tomate', field: 'listed', value: 'arroz', hlc },
       { record: 'shopping/tomate', field: 'price', value: 2, hlc },
+      { record: `dish/${TORTILLA}`, field: 'group', value: 'dessert', hlc },
+      { record: 'day/2026-12-23', field: 'cravingGroup', value: 'dessert', hlc },
     ];
     const valid: FieldChange = { record: 'day/2026-12-23', field: 'craving', value: 'queso', hlc };
+    const validGroup: FieldChange = {
+      record: 'day/2026-12-23',
+      field: 'cravingGroup',
+      value: 'fish',
+      hlc,
+    };
 
-    const { results } = await push.execute({ userId: USER, changes: [...invalid, valid] });
+    const { results } = await push.execute({
+      userId: USER,
+      changes: [...invalid, valid, validGroup],
+    });
 
     assert.deepEqual(
       results.slice(0, invalid.length),
       invalid.map(() => ({ status: 'rejected', reason: 'invalid' })),
     );
-    assert.deepEqual(results.at(-1), { status: 'accepted' });
+    assert.deepEqual(results.slice(-2), [{ status: 'accepted' }, { status: 'accepted' }]);
     assert.equal(dayFrom(await storeOf(), '2026-12-23').craving, 'queso');
+    assert.equal(dayFrom(await storeOf(), '2026-12-23').cravingGroup, 'fish');
   });
 
   test('rejects changes from a clock too far ahead', async () => {

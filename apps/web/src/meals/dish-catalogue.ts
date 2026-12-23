@@ -1,11 +1,18 @@
+import { type DishGroupKey, toMatchingKey } from '@meal-today/meals-domain';
+
 export interface CatalogueDish {
   name: string;
   ingredients: readonly string[];
 }
 
 export interface CatalogueGroup {
-  name: string;
+  group: DishGroupKey;
   dishes: readonly CatalogueDish[];
+}
+
+/** A dish of the catalogue as it is added: with the kind of its group. */
+export interface PickedDish extends CatalogueDish {
+  group?: DishGroupKey;
 }
 
 export type CatalogueLanguage = 'es' | 'en';
@@ -17,7 +24,7 @@ export type CatalogueLanguage = 'es' | 'en';
 export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]> = {
   es: [
     {
-      name: 'De cuchara',
+      group: 'spoon',
       dishes: [
         {
           name: 'Lentejas con chorizo',
@@ -31,7 +38,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
       ],
     },
     {
-      name: 'Pasta y arroz',
+      group: 'pasta-rice',
       dishes: [
         { name: 'Pasta carbonara', ingredients: ['pasta', 'huevos', 'panceta', 'queso'] },
         {
@@ -45,7 +52,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
       ],
     },
     {
-      name: 'Carne',
+      group: 'meat',
       dishes: [
         { name: 'Pollo al curry', ingredients: ['pollo', 'leche de coco', 'curry', 'arroz'] },
         {
@@ -62,7 +69,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
       ],
     },
     {
-      name: 'Pescado',
+      group: 'fish',
       dishes: [
         { name: 'Salmón al horno', ingredients: ['salmón', 'limón', 'patata'] },
         { name: 'Merluza en salsa verde', ingredients: ['merluza', 'ajo', 'perejil'] },
@@ -73,7 +80,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
       ],
     },
     {
-      name: 'Huevos y verdura',
+      group: 'eggs-veg',
       dishes: [
         { name: 'Tortilla de patatas', ingredients: ['huevos', 'patatas', 'cebolla'] },
         {
@@ -90,7 +97,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
       ],
     },
     {
-      name: 'Rápidas y frescas',
+      group: 'quick',
       dishes: [
         { name: 'Quesadillas de pollo', ingredients: ['tortillas de trigo', 'pollo', 'queso'] },
         { name: 'Ensalada de garbanzos', ingredients: ['garbanzos', 'tomate', 'cebolla', 'atún'] },
@@ -103,7 +110,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
   ],
   en: [
     {
-      name: 'Soups and stews',
+      group: 'spoon',
       dishes: [
         { name: 'Lentil soup', ingredients: ['lentils', 'carrot', 'onion', 'potato'] },
         { name: 'Chicken noodle soup', ingredients: ['chicken', 'noodles', 'carrot', 'celery'] },
@@ -117,7 +124,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
       ],
     },
     {
-      name: 'Pasta and rice',
+      group: 'pasta-rice',
       dishes: [
         {
           name: 'Spaghetti bolognese',
@@ -131,7 +138,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
       ],
     },
     {
-      name: 'Meat',
+      group: 'meat',
       dishes: [
         { name: 'Chicken curry', ingredients: ['chicken', 'coconut milk', 'curry paste', 'rice'] },
         { name: 'Roast chicken', ingredients: ['chicken', 'potato', 'lemon'] },
@@ -142,7 +149,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
       ],
     },
     {
-      name: 'Fish',
+      group: 'fish',
       dishes: [
         { name: 'Baked salmon', ingredients: ['salmon', 'lemon', 'potato'] },
         { name: 'Fish tacos', ingredients: ['white fish', 'tortillas', 'cabbage', 'lime'] },
@@ -153,7 +160,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
       ],
     },
     {
-      name: 'Eggs and veg',
+      group: 'eggs-veg',
       dishes: [
         { name: 'Omelette', ingredients: ['eggs', 'cheese', 'butter'] },
         { name: 'Vegetable stir-fry', ingredients: ['broccoli', 'pepper', 'onion', 'noodles'] },
@@ -164,7 +171,7 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
       ],
     },
     {
-      name: 'Quick and fresh',
+      group: 'quick',
       dishes: [
         { name: 'Chicken quesadillas', ingredients: ['tortillas', 'chicken', 'cheese'] },
         { name: 'Chickpea salad', ingredients: ['chickpeas', 'tomato', 'cucumber', 'tuna'] },
@@ -179,4 +186,17 @@ export const DISH_CATALOGUE: Record<CatalogueLanguage, readonly CatalogueGroup[]
 
 export function catalogueFor(language: string | undefined): readonly CatalogueGroup[] {
   return DISH_CATALOGUE[language === 'es' ? 'es' : 'en'];
+}
+
+/** The kind a dish of the catalogue has, in either language, found by its name. */
+export function catalogueGroupOf(key: string): DishGroupKey | undefined {
+  for (const groups of Object.values(DISH_CATALOGUE)) {
+    for (const { group, dishes } of groups) {
+      if (dishes.some(dish => toMatchingKey(dish.name) === key)) {
+        return group;
+      }
+    }
+  }
+
+  return undefined;
 }
