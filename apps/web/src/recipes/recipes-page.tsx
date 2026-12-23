@@ -61,7 +61,7 @@ export default function RecipesPage() {
               <li key={dish.id.toPrimitives()}>
                 <Link
                   to={`/recipes/${dish.id.toPrimitives()}`}
-                  className={`relative flex min-h-24 flex-col gap-0.5 bg-surface px-3 pt-[18px] pb-2.5 font-hand shadow-[0_4px_10px_rgba(35,64,58,0.16)] ${TILTS[index % TILTS.length]} ${missing ? 'opacity-55' : ''}`}
+                  className={`paper relative flex min-h-24 flex-col gap-0.5 bg-surface px-3 pt-[18px] pb-2.5 font-hand shadow-[0_4px_10px_rgba(35,64,58,0.16)] ${TILTS[index % TILTS.length]} ${missing ? 'opacity-55' : ''}`}
                 >
                   <span
                     aria-hidden="true"

@@ -47,7 +47,7 @@ export function CravingDialog({ isOpen, ingredients, onPick, onClose }: CravingD
       ref={dialog}
       aria-labelledby="craving-title"
       onClose={onClose}
-      className="mx-auto mt-auto mb-0 max-h-[80dvh] w-full max-w-md rounded-t-3xl bg-[#f4fbf8] p-0 text-ink shadow-[0_-6px_20px_rgba(35,64,58,0.2)] backdrop:bg-ink/35"
+      className="mx-auto mt-auto mb-0 max-h-[80dvh] w-full max-w-md rounded-t-3xl bg-surface p-0 text-ink shadow-[0_-6px_20px_rgba(35,64,58,0.2)] backdrop:bg-[#23403a]/35 dark:backdrop:bg-black/60"
     >
       <div className="flex flex-col gap-3.5 px-[18px] pt-5 pb-6">
         <div className="flex items-center justify-between">

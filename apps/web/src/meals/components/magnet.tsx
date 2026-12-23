@@ -8,7 +8,7 @@ const COLOURS = [
   'bg-[#5b8def] text-white',
   'bg-[#9ad86b] text-[#1f3a12]',
   'bg-[#c58cf2] text-white',
-  'bg-white text-ink',
+  'bg-white text-[#23403a]',
   'bg-[#ff9f45] text-[#3a1d00]',
 ];
 const TILTS = ['-rotate-3', 'rotate-2', '-rotate-1', 'rotate-3', '-rotate-2', 'rotate-1'];

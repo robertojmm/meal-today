@@ -20,15 +20,49 @@
   --font-hand: "Patrick Hand", "Comic Sans MS", cursive;
 }
 
+/* The fridge at night: the door turns dark, while notes and magnets keep their colours. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface-deep: #11231f;
+    --color-surface: #1a302b;
+    --color-raised: #24403a;
+    --color-line: #3d5f56;
+    --color-ink: #e4f1eb;
+    --color-muted: #a8c4ba;
+    --color-faint: #8eaaa1;
+    --color-pen: #a9c2ff;
+    --color-accent: #f0604f;
+  }
+}
+
+/* Paper stuck to the door is paper by day and by night. */
+.paper {
+  --color-surface: #fffdf4;
+  --color-raised: #ffffff;
+  --color-line: #a9c6ba;
+  --color-ink: #23403a;
+  --color-muted: #4e6f68;
+  --color-faint: #6b7f7a;
+  --color-pen: #1f3a8a;
+  --color-accent: #e2483a;
+  color: var(--color-ink);
+}
+
 html {
   background: var(--color-surface-deep);
-  color-scheme: light;
+  color-scheme: light dark;
 }
 
 body {
   color: var(--color-ink);
   background: linear-gradient(100deg, #d5ece3 0%, #e6f5ef 45%, #cfe6dc 100%) fixed;
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: linear-gradient(100deg, #10221e 0%, #173029 45%, #0e1f1b 100%) fixed;
+  }
 }
 
 html:has(dialog[open]) {

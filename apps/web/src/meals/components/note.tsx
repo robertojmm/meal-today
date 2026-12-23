@@ -24,7 +24,7 @@ export function Note({
 }: NoteProps) {
   return (
     <div
-      className={`relative px-[18px] pt-7 pb-4 shadow-[0_6px_14px_rgba(35,64,58,0.18)] ${
+      className={`paper relative px-[18px] pt-7 pb-4 shadow-[0_6px_14px_rgba(35,64,58,0.18)] ${
         paper === 'yellow' ? 'bg-[#fff3a8]' : 'bg-surface'
       } ${tilt} ${className}`}
     >

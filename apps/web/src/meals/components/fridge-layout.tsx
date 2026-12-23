@@ -16,7 +16,7 @@ export function FridgeLayout({ children, hasNavigation = true }: FridgeLayoutPro
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-40 right-2.5 h-56 w-3 rounded-md bg-[linear-gradient(90deg,#b9d3c9,#f4fbf8_50%,#a9c6ba)] shadow-[0_2px_4px_rgba(35,64,58,0.25)]"
+        className="pointer-events-none absolute top-40 right-2.5 h-56 w-3 rounded-md bg-[linear-gradient(90deg,#b9d3c9,#f4fbf8_50%,#a9c6ba)] shadow-[0_2px_4px_rgba(35,64,58,0.25)] dark:bg-[linear-gradient(90deg,#2c4a43,#6f8f86_50%,#2a453f)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
       />
       <main className="flex flex-1 flex-col pt-4 pr-8 pb-4 pl-5">
         <OfflineNotice />

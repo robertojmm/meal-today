@@ -24,7 +24,7 @@ export function Cloche({ className = '' }: { className?: string }) {
         <path
           d="M126 352 A130 130 0 0 1 386 352 Z"
           fill="#fffdf4"
-          stroke="#23403a"
+          stroke="var(--color-ink)"
           strokeWidth="16"
           strokeLinejoin="round"
         />
@@ -35,7 +35,7 @@ export function Cloche({ className = '' }: { className?: string }) {
           strokeWidth="14"
           strokeLinecap="round"
         />
-        <rect x="102" y="346" width="308" height="22" rx="11" fill="#23403a" />
+        <rect x="102" y="346" width="308" height="22" rx="11" fill="var(--color-ink)" />
         <circle cx="256" cy="206" r="20" fill="#e2483a" />
       </g>
     </svg>
