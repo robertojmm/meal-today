@@ -118,6 +118,12 @@ export const es = {
     onDevice:
       'Tus recetas y lo que comes se guardan en este dispositivo. Con cuenta podrás llevarlas a otros más adelante.',
   },
+  theme: {
+    label: 'Tema',
+    system: 'Auto',
+    light: 'Claro',
+    dark: 'Oscuro',
+  },
   common: {
     cancel: 'Cancelar',
     back: 'Volver',

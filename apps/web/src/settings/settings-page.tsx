@@ -8,6 +8,7 @@ import { Logo } from '../components/logo';
 import { LanguagePicker } from '../i18n/language-picker';
 import { FridgeLayout } from '../meals/components/fridge-layout';
 import { InstallRow } from '../pwa/install-row';
+import { ThemePicker } from '../theme/theme-picker';
 
 const ROW = 'flex w-full items-center gap-3 rounded-2xl bg-raised/70 px-4 py-3.5 text-left';
 
@@ -30,7 +31,10 @@ export default function SettingsPage() {
         </Link>
         <p className="px-1 text-muted text-sm leading-snug">{t('settings.onDevice')}</p>
         <InstallRow className={ROW} />
-        <LanguagePicker />
+        <div className="flex flex-wrap gap-3">
+          <LanguagePicker />
+          <ThemePicker />
+        </div>
       </div>
       <footer className="mt-auto flex flex-col items-center gap-1 pt-10 text-muted text-xs">
         <Logo className="text-base" />

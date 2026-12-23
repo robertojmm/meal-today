@@ -12,9 +12,12 @@ import { App } from './app';
 import { startSession } from './auth/auth-client';
 import { startMeals } from './meals/meals';
 import { listenForInstall } from './pwa/install';
+import { applyTheme, followSystemTheme } from './theme/theme';
 
 startSession();
 listenForInstall();
+applyTheme();
+followSystemTheme();
 startMeals(i18n.resolvedLanguage).catch(console.error);
 
 createRoot(document.getElementById('root') as HTMLElement).render(

@@ -4,8 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#dcefe7" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11231f" />
+    <meta name="theme-color" content="#dcefe7" />
+    <script>
+      // Applies the theme before the first paint; src/theme/theme.ts keeps it up to date.
+      (() => {
+        const choice = localStorage.getItem("meal-today:theme");
+        const theme = choice === "light" || choice === "dark" ? choice : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        const root = document.documentElement;
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        document.querySelector('meta[name="color-scheme"]').content = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#11231f" : "#dcefe7";
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />

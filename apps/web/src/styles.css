@@ -2,6 +2,9 @@
 @import "@fontsource-variable/fredoka";
 @import "@fontsource/patrick-hand";
 
+/* The theme is set on <html> as data-theme, following the system or the choice in the settings. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-surface-deep: #dcefe7;
   --color-surface: #fffdf4;
@@ -21,18 +24,16 @@
 }
 
 /* The fridge at night: the door turns dark, while notes and magnets keep their colours. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-surface-deep: #11231f;
-    --color-surface: #1a302b;
-    --color-raised: #24403a;
-    --color-line: #3d5f56;
-    --color-ink: #e4f1eb;
-    --color-muted: #a8c4ba;
-    --color-faint: #8eaaa1;
-    --color-pen: #a9c2ff;
-    --color-accent: #f0604f;
-  }
+[data-theme="dark"] {
+  --color-surface-deep: #11231f;
+  --color-surface: #1a302b;
+  --color-raised: #24403a;
+  --color-line: #3d5f56;
+  --color-ink: #e4f1eb;
+  --color-muted: #a8c4ba;
+  --color-faint: #8eaaa1;
+  --color-pen: #a9c2ff;
+  --color-accent: #f0604f;
 }
 
 /* Paper stuck to the door is paper by day and by night. */
@@ -50,7 +51,7 @@
 
 html {
   background: var(--color-surface-deep);
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 body {
@@ -59,10 +60,8 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background: linear-gradient(100deg, #10221e 0%, #173029 45%, #0e1f1b 100%) fixed;
-  }
+[data-theme="dark"] body {
+  background: linear-gradient(100deg, #10221e 0%, #173029 45%, #0e1f1b 100%) fixed;
 }
 
 html:has(dialog[open]) {

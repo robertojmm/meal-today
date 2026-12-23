@@ -120,6 +120,12 @@ export const en: Translations = {
     onDevice:
       'Your recipes and meals are kept on this device. With an account you will be able to take them to others later on.',
   },
+  theme: {
+    label: 'Theme',
+    system: 'Auto',
+    light: 'Light',
+    dark: 'Dark',
+  },
   common: {
     cancel: 'Cancel',
     back: 'Back',
