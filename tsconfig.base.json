@@ -21,6 +21,7 @@
       ],
       "@meal-today/domain-driven-design-domain": ["libs/domain-driven-design/domain/src/index.ts"],
       "@meal-today/meals-domain": ["libs/meals/domain/src/index.ts"],
+      "@meal-today/meals-sync": ["libs/meals/sync/src/index.ts"],
       "@meal-today/*": ["libs/*/src/index.ts"]
     }
   }
