@@ -6,6 +6,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { AccountModule } from '@meal-today/account-infrastructure';
 import { AuthModule } from '@meal-today/auth';
 import { DatabaseModule } from '@meal-today/database';
+import { MealsModule } from '@meal-today/meals-infrastructure';
 import { TemporaryStoreModule } from '@meal-today/temporary-store';
 
 import { APP_CONFIG, AppConfig } from '../app.config.js';
@@ -42,6 +43,7 @@ export class AppModule {
         DatabaseModule.forRoot({ url: config.databaseUrl }, { global: true }),
         TemporaryStoreModule.forRoot({ redisUrl: config.redisUrl }, { global: true }),
         AccountModule,
+        MealsModule,
       ],
       controllers: [HealthCheckController],
       providers: [

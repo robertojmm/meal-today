@@ -1,7 +1,7 @@
 {
   "name": "@meal-today/api",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "main": "./dist/main.js",
   "scripts": {
     "dev": "tsx watch --env-file=.local.env src/main.ts",
@@ -16,6 +16,8 @@
     "@meal-today/database": "workspace:*",
     "@meal-today/domain-driven-design-application": "workspace:*",
     "@meal-today/domain-driven-design-domain": "workspace:*",
+    "@meal-today/meals-infrastructure": "workspace:*",
+    "@meal-today/meals-sync": "workspace:*",
     "@meal-today/schema": "workspace:*",
     "@meal-today/temporary-store": "workspace:*",
 

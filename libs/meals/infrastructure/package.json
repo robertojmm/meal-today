@@ -1,0 +1,33 @@
+{
+  "name": "@meal-today/meals-infrastructure",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@meal-today/auth": "workspace:*",
+    "@meal-today/database": "workspace:*",
+    "@meal-today/domain-driven-design-application": "workspace:*",
+    "@meal-today/domain-driven-design-domain": "workspace:*",
+    "@meal-today/kysely-unit-of-work": "workspace:*",
+    "@meal-today/meals-application": "workspace:*",
+    "@meal-today/meals-sync": "workspace:*",
+    "@meal-today/schema": "workspace:*",
+    "@meal-today/schema-validation-pipe": "workspace:*",
+    "@meal-today/system-clock": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@sinclair/typebox": "catalog:",
+    "kysely": "catalog:"
+  },
+  "devDependencies": {
+    "@meal-today/custom-types": "workspace:*",
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

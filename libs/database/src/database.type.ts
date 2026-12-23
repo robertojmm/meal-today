@@ -1,3 +1,3 @@
-import { AccountTable, RecoveryCodeTable, UserTable } from './db-tables/index';
+import { AccountTable, MealSyncTable, RecoveryCodeTable, UserTable } from './db-tables/index';
 
-export interface Database extends AccountTable, RecoveryCodeTable, UserTable {}
+export interface Database extends AccountTable, MealSyncTable, RecoveryCodeTable, UserTable {}
