@@ -270,9 +270,15 @@ importers:
       '@fontsource/patrick-hand':
         specifier: 'catalog:'
         version: 5.3.1
+      '@meal-today/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../../libs/domain-driven-design/domain
       '@meal-today/meals-domain':
         specifier: workspace:*
         version: link:../../libs/meals/domain
+      '@meal-today/meals-sync':
+        specifier: workspace:*
+        version: link:../../libs/meals/sync
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
@@ -304,6 +310,9 @@ importers:
         specifier: 'catalog:'
         version: 7.4.1
     devDependencies:
+      '@meal-today/meals-application':
+        specifier: workspace:*
+        version: link:../../libs/meals/application
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.5(vite@8.4.2(@types/node@24.0.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15))

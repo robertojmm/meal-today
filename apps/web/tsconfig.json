@@ -14,7 +14,15 @@
       "@meal-today/domain-driven-design-domain": [
         "../../libs/domain-driven-design/domain/src/index.ts"
       ],
+      "@meal-today/domain-driven-design-application": [
+        "../../libs/domain-driven-design/application/src/index.ts"
+      ],
+      "@meal-today/meals-application": ["../../libs/meals/application/src/index.ts"],
+      "@meal-today/meals-application/testing": [
+        "../../libs/meals/application/src/test-support/fakes.ts"
+      ],
       "@meal-today/meals-domain": ["../../libs/meals/domain/src/index.ts"],
+      "@meal-today/meals-sync": ["../../libs/meals/sync/src/index.ts"],
       "@meal-today/shared-kernel": ["../../libs/shared-kernel/src/index.ts"]
     },
     "types": ["vite/client", "vite-plugin-pwa/react", "node"]

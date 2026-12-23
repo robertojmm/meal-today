@@ -11,7 +11,9 @@
   "dependencies": {
     "@fontsource-variable/fredoka": "catalog:",
     "@fontsource/patrick-hand": "catalog:",
+    "@meal-today/domain-driven-design-domain": "workspace:*",
     "@meal-today/meals-domain": "workspace:*",
+    "@meal-today/meals-sync": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "better-auth": "catalog:",
     "dexie": "catalog:",
@@ -24,6 +26,7 @@
     "workbox-window": "catalog:"
   },
   "devDependencies": {
+    "@meal-today/meals-application": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

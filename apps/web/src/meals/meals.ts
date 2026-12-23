@@ -6,8 +6,10 @@ import { queryClient } from '../api/query-client';
 import { MealsDatabase } from './device/meals-database';
 import { MealsStore } from './device/meals-store';
 import { STARTER_PACK } from './starter-pack';
+import { syncSoon } from './sync';
 
-export const mealsStore = new MealsStore(new MealsDatabase());
+export const mealsDatabase = new MealsDatabase();
+export const mealsStore = new MealsStore(mealsDatabase);
 
 let started: Promise<void> | undefined;
 
@@ -25,7 +27,7 @@ export function today(): MealDay {
   return MealDay.of(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
 
-const MEALS = ['meals'] as const;
+export const MEALS = ['meals'] as const;
 
 /** Data on the device needs no connection, and only changes when the app changes it. */
 const ON_DEVICE = { networkMode: 'always', staleTime: Number.POSITIVE_INFINITY } as const;
@@ -78,11 +80,12 @@ export function useShoppingList() {
   }).data;
 }
 
-/** Runs a change on the device and shows it everywhere. */
+/** Runs a change on the device, shows it everywhere, and soon sends it to the account. */
 export async function change<T>(work: (store: MealsStore) => Promise<T>): Promise<T> {
   const result = await work(mealsStore);
 
   await queryClient.invalidateQueries({ queryKey: MEALS });
+  syncSoon();
 
   return result;
 }
