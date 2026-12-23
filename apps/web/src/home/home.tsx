@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, Navigate } from 'react-router';
 
+import { useSession } from '../auth/auth-client';
 import { Cloche } from '../components/cloche';
 import { Icon } from '../components/icon';
 import { FridgeLayout } from '../meals/components/fridge-layout';
 import { Note } from '../meals/components/note';
-import { today, useDay, useHistory, useShoppingList } from '../meals/meals';
+import { today, useDay, useHistory, useIsWelcomed, useShoppingList } from '../meals/meals';
 import { dayName } from '../meals/when';
 
 export function Home() {
@@ -14,6 +15,13 @@ export function Home() {
   const day = useDay(date);
   const lastMeal = useHistory().days.find(each => each.date.isBefore(date));
   const toBuy = useShoppingList().toBuy.length;
+  const isWelcomed = useIsWelcomed();
+  const session = useSession();
+
+  // The very first time, dishes to pick from; signed in, they come from the account instead.
+  if (!isWelcomed && !session.isPending && !session.data) {
+    return <Navigate to="/welcome" replace />;
+  }
 
   return (
     <FridgeLayout>

@@ -126,6 +126,14 @@ export const saveDish = ({ id, name, ingredients }: DishInput) =>
     return book.get(dishId);
   });
 
+/** Dishes picked from the catalogue; those already in the recipe book are left out. */
+export const addFromCatalogue = (
+  picked: readonly { name: string; ingredients: readonly string[] }[],
+) => change(store => store.addDishes(picked));
+
+/** The first launch is over without picking anything. */
+export const skipWelcome = () => change(store => store.welcome());
+
 export const deleteDish = (id: DishId) =>
   change(store => store.changeRecipeBook(id, book => book.withoutDish(id)));
 

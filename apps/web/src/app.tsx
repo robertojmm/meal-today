@@ -5,6 +5,7 @@ import { Home } from './home/home';
 import { UpdateNotice } from './pwa/update-notice';
 
 const AccountPage = lazy(() => import('./account/account-page'));
+const CataloguePage = lazy(() => import('./recipes/catalogue-page'));
 const DishFormPage = lazy(() => import('./recipes/dish-form-page'));
 const HistoryPage = lazy(() => import('./history/history-page'));
 const IdeasPage = lazy(() => import('./ideas/ideas-page'));
@@ -24,6 +25,8 @@ export function App() {
         <Route path="/ideas" element={<IdeasPage />} />
         <Route path="/shopping" element={<ShoppingPage />} />
         <Route path="/recipes" element={<RecipesPage />} />
+        <Route path="/welcome" element={<CataloguePage />} />
+        <Route path="/recipes/catalogue" element={<CataloguePage />} />
         <Route path="/recipes/new" element={<DishFormPage />} />
         <Route path="/recipes/:dishId" element={<DishFormPage />} />
         <Route path="/history" element={<HistoryPage />} />

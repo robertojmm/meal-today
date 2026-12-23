@@ -2,7 +2,6 @@ import './styles.css';
 import './i18n';
 
 import { QueryClientProvider } from '@tanstack/react-query';
-import i18n from 'i18next';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
@@ -19,7 +18,7 @@ startSession();
 listenForInstall();
 applyTheme();
 followSystemTheme();
-startMeals(i18n.resolvedLanguage).then(startSync).catch(console.error);
+startMeals().then(startSync).catch(console.error);
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

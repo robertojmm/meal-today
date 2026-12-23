@@ -10,6 +10,8 @@ import { BackButton } from '../components/back-button';
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../components/button-styles';
 import { Icon, type IconName } from '../components/icon';
 import { PageLayout } from '../components/page-layout';
+import { forgetMeals } from '../meals/meals';
+import { pushBeforeLeaving, signOutOfMeals } from '../meals/sync';
 import { useIsOnline } from '../pwa/use-is-online';
 import { useCreateRecoveryCode, useRecoveryCodeStatus } from './api';
 import { RecoveryCodePanel } from './components/recovery-code-panel';
@@ -47,8 +49,12 @@ export default function AccountPage() {
   const session = useSession();
   const isOnline = useIsOnline();
   const [isLeaving, setIsLeaving] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const user = session.data?.user;
 
+  if (!session.isPending && !user && isSigningOut) {
+    return <Navigate to="/" replace />;
+  }
   if (!session.isPending && !user) {
     return (
       <Navigate
@@ -71,6 +77,7 @@ export default function AccountPage() {
       {!isOnline && <p className={`mt-4 ${ALERT}`}>{t('account.needsConnection')}</p>}
       {user && (
         <div className="mt-5 flex flex-col gap-4">
+          <SignOutSection onSigningOut={setIsSigningOut} />
           <PasswordSection isOnline={isOnline} />
           <RecoverySection userId={user.id} username={nameOf(user)} isOnline={isOnline} />
           <DeleteSection
@@ -108,6 +115,66 @@ function Section({
       </h2>
       {children}
     </section>
+  );
+}
+
+/**
+ * Signing out empties the device for whoever uses it next. What is waiting is pushed first; if it
+ * cannot be, say for want of a connection, it would be lost, so we ask.
+ */
+function SignOutSection({ onSigningOut }: { onSigningOut: (isSigningOut: boolean) => void }) {
+  const { t } = useTranslation();
+  const [waiting, setWaiting] = useState(0);
+  const [isBusy, setIsBusy] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  const signOut = async (evenIfLost: boolean) => {
+    setIsBusy(true);
+    setHasFailed(false);
+    try {
+      const left = evenIfLost ? 0 : await pushBeforeLeaving();
+
+      if (left > 0) {
+        setWaiting(left);
+
+        return;
+      }
+      onSigningOut(true);
+      if (!(await signOutOfMeals())) {
+        onSigningOut(false);
+        setHasFailed(true);
+      }
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  return (
+    <Section icon="close" title={t('account.signOutTitle')}>
+      <p className="text-muted text-sm leading-relaxed">{t('account.signOutWhat')}</p>
+      {waiting > 0 && <p className={ALERT}>{t('account.signOutWaiting', { count: waiting })}</p>}
+      {hasFailed && (
+        <p role="alert" className={ALERT}>
+          {t('account.needsConnection')}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={waiting > 0 ? DANGER_BUTTON : `self-start ${SMALL_OTHER_BUTTON}`}
+          disabled={isBusy}
+          aria-busy={isBusy}
+          onClick={() => signOut(waiting > 0)}
+        >
+          {t(waiting > 0 ? 'account.signOutAnyway' : 'account.signOut')}
+        </button>
+        {waiting > 0 && (
+          <button type="button" className={SMALL_OTHER_BUTTON} onClick={() => setWaiting(0)}>
+            {t('common.cancel')}
+          </button>
+        )}
+      </div>
+    </Section>
   );
 }
 
@@ -309,6 +376,7 @@ function DeleteSection({
         return;
       }
       queryClient.clear();
+      await forgetMeals();
     } catch {
       setProblem('unexpected');
       setIsSubmitting(false);

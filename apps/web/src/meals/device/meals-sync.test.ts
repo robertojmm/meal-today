@@ -90,8 +90,8 @@ describe('MealsSync', () => {
     server = new MemoryServer();
     phone = device(server);
     laptop = device(server);
-    await phone.store.start([]);
-    await laptop.store.start([]);
+    await phone.store.start();
+    await laptop.store.start();
   });
 
   test('a dish added on one device reaches the other, which takes the ids of the account', async () => {
@@ -225,7 +225,7 @@ describe('MealsSync', () => {
     old.close();
 
     const upgraded = device(server, name);
-    await upgraded.store.start([{ name: 'Tortilla', ingredients: ['huevos'] }]);
+    await upgraded.store.start();
     await upgraded.sync();
     await laptop.sync();
 

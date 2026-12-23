@@ -57,6 +57,7 @@ export const en: Translations = {
     noIngredientFound: 'No dish has that.',
     ban: 'Don’t suggest it again',
     addDish: 'Add a recipe',
+    pickFromList: 'Pick from the list',
     showTheRest: 'Remove the filter',
     startAgain: 'See the ones I skipped again',
     empty: {
@@ -82,7 +83,9 @@ export const en: Translations = {
     missingToday_one: '{{count}} missing something today',
     missingToday_other: '{{count}} missing something today',
     add: '+ Recipe',
-    empty: 'You have no recipes yet. Add the first one.',
+    fromList: 'From the list',
+    empty: 'You have no recipes yet.',
+    pickFromList: 'Pick a few from the list',
     missing: 'No {{name}}',
     banned: 'Taken down: never suggested',
     unban: 'Put back up',
@@ -111,6 +114,19 @@ export const en: Translations = {
       unexpected: 'Something went wrong. Please try again.',
     },
   },
+  catalogue: {
+    welcomeTitle: 'What do you eat at home?',
+    welcomeHint:
+      'Tick the dishes you usually make and I’ll suggest them. You can change them and add your own later.',
+    title: 'Dishes to add',
+    hint: 'Tick the ones to stick on the door.',
+    alreadyThere: 'You have it',
+    pickSome: 'Tick a dish or two',
+    add_one: 'Add {{count}} dish',
+    add_other: 'Add {{count}} dishes',
+    skip: 'I’ll start with my own',
+    haveAccount: 'I have an account',
+  },
   history: {
     title: 'What you have eaten',
     empty: 'You have not written down any meal yet.',
@@ -118,7 +134,7 @@ export const en: Translations = {
   settings: {
     title: 'Settings',
     onDevice:
-      'Your recipes and meals are kept on this device. With an account you will be able to take them to others later on.',
+      'Your recipes and meals are kept on this device. With an account, they reach your other devices too.',
   },
   theme: {
     label: 'Theme',
@@ -191,6 +207,15 @@ export const en: Translations = {
       offline: 'You need a connection for this.',
       unexpected: 'Something went wrong. Please try again.',
     },
+    signOutTitle: 'Sign out',
+    signOutWhat:
+      'Everything stays in your account. This device is emptied, for whoever uses it next.',
+    signOut: 'Sign out',
+    signOutWaiting_one:
+      'There is {{count}} change not sent, and it can’t be now: if you sign out, it is lost.',
+    signOutWaiting_other:
+      'There are {{count}} changes not sent, and they can’t be now: if you sign out, they are lost.',
+    signOutAnyway: 'Sign out anyway',
     deleteTitle: 'Delete account',
     deleteWhat: 'This deletes your account and everything you kept with it. It cannot be undone.',
     deleteStart: 'Delete my account',

@@ -14,32 +14,55 @@ const newStore = () => {
 
   return { database, store: new MealsStore(database) };
 };
-const PACK = [
+const PICKED = [
   { name: 'Tortilla', ingredients: ['huevos', 'patatas'] },
   { name: 'Ensalada', ingredients: ['lechuga', 'Huevo'] },
 ];
 const TODAY = MealDay.fromString('2026-12-23');
 
 describe('MealsStore', () => {
-  test('fills the recipe book with the starter pack on the first launch only', async () => {
+  test('starts empty, and adds the dishes picked but those it already has', async () => {
     const { store } = newStore();
 
-    await store.start(PACK);
+    await store.start();
+    assert.equal(await store.isWelcomed(), false);
+    assert.equal((await store.recipeBook()).dishes.length, 0);
+
+    const omelette = Dish.create('TORTILLA', ['huevos']);
+    await store.changeRecipeBook(omelette.id, book => book.withDish(omelette));
+    const added = await store.addDishes(PICKED);
     const book = await store.recipeBook();
 
-    assert.deepEqual(book.dishes.map(dish => dish.name.value).sort(), ['Ensalada', 'Tortilla']);
-    assert.deepEqual(book.ingredients.map(ingredient => ingredient.name).sort(), [
-      'huevos',
-      'lechuga',
-      'patatas',
-    ]);
+    assert.equal(added, 1);
+    assert.deepEqual(book.dishes.map(dish => dish.name.value).sort(), ['Ensalada', 'TORTILLA']);
+    // One egg, whichever way it was written.
+    assert.equal(book.ingredients.length, 2);
+    assert.equal(await store.isWelcomed(), true);
+  });
 
-    for (const dish of book.dishes) {
-      await store.changeRecipeBook(dish.id, current => current.withoutDish(dish.id));
+  test('the first launch is over once skipped, or if there were dishes already', async () => {
+    const skipped = newStore().store;
+    const used = newStore().store;
+    const omelette = Dish.create('Tortilla');
+
+    await skipped.welcome();
+    await used.changeRecipeBook(omelette.id, book => book.withDish(omelette));
+
+    assert.equal(await skipped.isWelcomed(), true);
+    assert.equal(await used.isWelcomed(), true);
+  });
+
+  test('forgets everything, for whoever uses the device next', async () => {
+    const { database, store } = newStore();
+
+    await store.addDishes(PICKED);
+    await store.saveShoppingList((await store.shoppingList()).adding(Ingredient.fromName('leche')));
+    await store.forget();
+
+    for (const table of database.everything) {
+      assert.equal(await table.count(), 0, table.name);
     }
-    await store.start(PACK);
-
-    assert.equal((await store.recipeBook()).dishes.length, 0);
+    assert.equal(await store.isWelcomed(), false);
   });
 
   test('keeps the same recipe book, and writes only the dish that changed', async () => {

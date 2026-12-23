@@ -5,7 +5,6 @@ import { MealDay } from '@meal-today/meals-domain';
 import { queryClient } from '../api/query-client';
 import { MealsDatabase } from './device/meals-database';
 import { MealsStore } from './device/meals-store';
-import { STARTER_PACK } from './starter-pack';
 import { syncSoon } from './sync';
 
 export const mealsDatabase = new MealsDatabase();
@@ -13,14 +12,23 @@ export const mealsStore = new MealsStore(mealsDatabase);
 
 let started: Promise<void> | undefined;
 
-/** Opens the recipe book, with the starter pack in the user's language on the first launch. */
-export function startMeals(language: string | undefined): Promise<void> {
-  started ??= mealsStore.start(STARTER_PACK[language === 'es' ? 'es' : 'en']);
+/** Gets the data on the device ready, once. */
+export function startMeals(): Promise<void> {
+  started ??= mealsStore.start();
 
   return started;
 }
 
-const ready = () => started ?? startMeals(undefined);
+const ready = () => startMeals();
+
+/** Empties the device, and gets it ready again for whoever comes next. */
+export async function forgetMeals(): Promise<void> {
+  await ready();
+  await mealsStore.forget();
+  started = undefined;
+  await startMeals();
+  queryClient.clear();
+}
 
 /** Today on this device, which starts at midnight wherever the user is. */
 export function today(): MealDay {
@@ -56,6 +64,19 @@ export function useDay(date: MealDay) {
   }).data;
 }
 
+/** Whether the first launch is over, so that the catalogue is not offered again. */
+export function useIsWelcomed() {
+  return useSuspenseQuery({
+    ...ON_DEVICE,
+    queryKey: [...MEALS, 'welcomed'],
+    queryFn: async () => {
+      await ready();
+
+      return mealsStore.isWelcomed();
+    },
+  }).data;
+}
+
 export function useHistory() {
   return useSuspenseQuery({
     ...ON_DEVICE,
@@ -84,7 +105,8 @@ export function useShoppingList() {
 export async function change<T>(work: (store: MealsStore) => Promise<T>): Promise<T> {
   const result = await work(mealsStore);
 
-  await queryClient.invalidateQueries({ queryKey: MEALS });
+  // Those not on screen too, so that the next screen does not start from what was before.
+  await queryClient.invalidateQueries({ queryKey: MEALS, refetchType: 'all' });
   syncSoon();
 
   return result;

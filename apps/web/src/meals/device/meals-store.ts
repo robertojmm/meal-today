@@ -3,6 +3,7 @@ import {
   Day,
   Dish,
   type DishId,
+  type DishPrimitives,
   type MealDay,
   MealHistory,
   RecipeBook,
@@ -42,28 +43,54 @@ export class MealsStore {
     private readonly now: () => number = Date.now,
   ) {}
 
-  /** Fills an empty recipe book on the very first launch, never again. */
-  async start(starterPack: readonly { name: string; ingredients: readonly string[] }[]) {
+  /** Gets the device ready, turning what was saved before there was sync into fields. */
+  async start(): Promise<void> {
     await this.write(async () => {
       if (!(await this.database.settings.get(FIELDS_READY))) {
         await this.record(new Map(), await this.snapshotOfEverything());
         await this.database.settings.put({ key: FIELDS_READY, value: new Date().toISOString() });
       }
-      if (await this.database.settings.get(STARTED)) {
-        return;
-      }
+    });
+  }
+
+  /** Whether the first launch is over: dishes were picked or skipped, or there were some already. */
+  async isWelcomed(): Promise<boolean> {
+    return (
+      (await this.database.settings.get(STARTED)) !== undefined ||
+      (await this.database.dishes.count()) > 0
+    );
+  }
+
+  async welcome(): Promise<void> {
+    await this.database.settings.put({ key: STARTED, value: new Date().toISOString() });
+  }
+
+  /** Adds the dishes picked from the catalogue, but those whose name the recipe book already has. */
+  async addDishes(picked: readonly { name: string; ingredients: readonly string[] }[]) {
+    return this.write(async () => {
       let book = await this.recipeBook();
+      const added: DishPrimitives[] = [];
 
-      if (book.dishes.length === 0) {
-        for (const { name, ingredients } of starterPack) {
-          book = book.withDish(Dish.create(name, ingredients));
+      for (const { name, ingredients } of picked) {
+        const dish = Dish.create(name, ingredients);
+
+        if (!book.dishes.some(each => each.name.isSameAs(dish.name))) {
+          book = book.withDish(dish);
+          added.push(dish.toPrimitives());
         }
-        const dishes = book.dishes.map(dish => dish.toPrimitives());
-
-        await this.database.dishes.bulkPut(dishes);
-        await this.record(new Map(), snapshotOfDishes(dishes));
       }
-      await this.database.settings.put({ key: STARTED, value: new Date().toISOString() });
+      await this.database.dishes.bulkPut(added);
+      await this.record(new Map(), snapshotOfDishes(added));
+      await this.welcome();
+
+      return added.length;
+    });
+  }
+
+  /** Empties the device, for whoever uses it next: everything, the outbox and the cursor too. */
+  async forget(): Promise<void> {
+    await this.write(async () => {
+      await Promise.all(this.database.everything.map(table => table.clear()));
     });
   }
 

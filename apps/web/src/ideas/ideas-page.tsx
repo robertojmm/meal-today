@@ -243,9 +243,16 @@ function EmptyDeck({ reason, craving, onStopCraving, onStartAgain }: EmptyDeckPr
     return (
       <>
         <h1 className="text-[36px] text-negative leading-[1.05]">{t(`ideas.empty.${reason}`)}</h1>
-        <Link to="/recipes/new" className={`inline-block ${action}`}>
-          {t('ideas.addDish')}
-        </Link>
+        <div className="flex flex-wrap gap-x-5">
+          {reason === 'no-dishes' && (
+            <Link to="/recipes/catalogue" className={`inline-block ${action}`}>
+              {t('ideas.pickFromList')}
+            </Link>
+          )}
+          <Link to="/recipes/new" className={`inline-block ${action}`}>
+            {t('ideas.addDish')}
+          </Link>
+        </div>
       </>
     );
   }

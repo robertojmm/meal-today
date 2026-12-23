@@ -55,6 +55,7 @@ export const es = {
     noIngredientFound: 'Ningún plato lleva eso.',
     ban: 'No me lo propongas más',
     addDish: 'Añadir una receta',
+    pickFromList: 'Elegir de la lista',
     showTheRest: 'Quitar el filtro',
     startAgain: 'Volver a ver las que descarté',
     empty: {
@@ -80,7 +81,9 @@ export const es = {
     missingToday_one: '{{count}} sin algo hoy',
     missingToday_other: '{{count}} sin algo hoy',
     add: '+ Receta',
-    empty: 'Aún no tienes recetas. Añade la primera.',
+    fromList: 'De la lista',
+    empty: 'Aún no tienes recetas.',
+    pickFromList: 'Elige unas cuantas de la lista',
     missing: 'Falta {{name}}',
     banned: 'Despegadas: no te las propongo',
     unban: 'Volver a pegar',
@@ -109,6 +112,19 @@ export const es = {
       unexpected: 'Algo ha fallado. Inténtalo de nuevo.',
     },
   },
+  catalogue: {
+    welcomeTitle: '¿Qué se come en tu casa?',
+    welcomeHint:
+      'Marca los platos que soléis hacer y te los iré proponiendo. Luego podrás cambiarlos y añadir los tuyos.',
+    title: 'Platos para añadir',
+    hint: 'Marca los que quieras pegar en la puerta.',
+    alreadyThere: 'Ya la tienes',
+    pickSome: 'Marca algún plato',
+    add_one: 'Añadir {{count}} plato',
+    add_other: 'Añadir {{count}} platos',
+    skip: 'Empiezo con los míos',
+    haveAccount: 'Ya tengo cuenta',
+  },
   history: {
     title: 'Lo que has comido',
     empty: 'Aún no has apuntado ninguna comida.',
@@ -116,7 +132,7 @@ export const es = {
   settings: {
     title: 'Ajustes',
     onDevice:
-      'Tus recetas y lo que comes se guardan en este dispositivo. Con cuenta podrás llevarlas a otros más adelante.',
+      'Tus recetas y lo que comes se guardan en este dispositivo. Con una cuenta, llegan también a tus otros dispositivos.',
   },
   theme: {
     label: 'Tema',
@@ -193,6 +209,15 @@ export const es = {
       offline: 'Para esto necesitas conexión.',
       unexpected: 'Algo ha fallado. Inténtalo de nuevo.',
     },
+    signOutTitle: 'Cerrar sesión',
+    signOutWhat:
+      'Todo queda guardado en tu cuenta. Este dispositivo se vacía, para quien lo use después.',
+    signOut: 'Cerrar sesión',
+    signOutWaiting_one:
+      'Hay {{count}} cambio sin enviar y ahora no se puede: si cierras la sesión, se pierde.',
+    signOutWaiting_other:
+      'Hay {{count}} cambios sin enviar y ahora no se puede: si cierras la sesión, se pierden.',
+    signOutAnyway: 'Cerrar sesión igualmente',
     deleteTitle: 'Borrar la cuenta',
     deleteWhat: 'Se borran tu cuenta y todo lo que guardaste con ella. No se puede deshacer.',
     deleteStart: 'Borrar mi cuenta',

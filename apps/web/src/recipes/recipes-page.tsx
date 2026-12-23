@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { SMALL_MAIN_BUTTON } from '../components/button-styles';
+import { LINK_BUTTON, SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../components/button-styles';
 import { FridgeLayout } from '../meals/components/fridge-layout';
 import { unbanDish } from '../meals/meal-actions';
 import { today, useDay, useHistory, useRecipeBook } from '../meals/meals';
@@ -44,13 +44,23 @@ export default function RecipesPage() {
             {cantToday > 0 && ` · ${t('recipes.missingToday', { count: cantToday })}`}
           </p>
         </div>
-        <Link to="/recipes/new" className={SMALL_MAIN_BUTTON}>
-          {t('recipes.add')}
-        </Link>
+        <div className="flex shrink-0 gap-2">
+          <Link to="/recipes/catalogue" className={SMALL_OTHER_BUTTON}>
+            {t('recipes.fromList')}
+          </Link>
+          <Link to="/recipes/new" className={SMALL_MAIN_BUTTON}>
+            {t('recipes.add')}
+          </Link>
+        </div>
       </header>
 
       {dishes.length === 0 ? (
-        <p className="mt-10 text-center text-muted">{t('recipes.empty')}</p>
+        <div className="mt-10 flex flex-col items-center gap-1 text-center">
+          <p className="text-muted">{t('recipes.empty')}</p>
+          <Link to="/recipes/catalogue" className={LINK_BUTTON}>
+            {t('recipes.pickFromList')}
+          </Link>
+        </div>
       ) : (
         <ul className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-5">
           {dishes.map((dish, index) => {

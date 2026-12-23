@@ -2,10 +2,10 @@ import type { PulledChanges, PushedChanges } from '@meal-today/meals-application
 
 import { ApiError, getJson, isUnreachable, postJson } from '../api/client';
 import { queryClient } from '../api/query-client';
-import { authClient } from '../auth/auth-client';
+import { authClient, signOut } from '../auth/auth-client';
 import { readRememberedUser } from '../auth/remembered-user';
 import { MealsSync, type SyncServer } from './device/meals-sync';
-import { MEALS, mealsDatabase, startMeals } from './meals';
+import { forgetMeals, MEALS, mealsDatabase, startMeals } from './meals';
 
 const AFTER_A_CHANGE_IN_MS = 3000;
 
@@ -73,11 +73,11 @@ export function startSync(): void {
 
 async function runOnce(): Promise<void> {
   try {
-    await startMeals(undefined);
+    await startMeals();
     sync ??= new MealsSync(mealsDatabase, api);
 
     if (await sync.run()) {
-      await queryClient.invalidateQueries({ queryKey: MEALS });
+      await queryClient.invalidateQueries({ queryKey: MEALS, refetchType: 'all' });
     }
   } catch (error) {
     // Offline, or signed out elsewhere: the outbox waits for the next time.
@@ -85,4 +85,25 @@ async function runOnce(): Promise<void> {
       console.warn('Could not sync', error);
     }
   }
+}
+
+/** Pushes what is waiting, and tells how many changes are still waiting, say for want of a connection. */
+export async function pushBeforeLeaving(): Promise<number> {
+  clearTimeout(timer);
+  await running;
+  await syncNow();
+
+  return mealsDatabase.outbox.count();
+}
+
+/** Signs out and empties the device. Changes not pushed are lost, so ask before, with the above. */
+export async function signOutOfMeals(): Promise<boolean> {
+  clearTimeout(timer);
+  await running;
+  if (!(await signOut())) {
+    return false;
+  }
+  await forgetMeals();
+
+  return true;
 }
