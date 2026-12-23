@@ -1,0 +1,62 @@
+const SHAPES = {
+  check: <path d="m5 12 5 5 9-10" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  paste: (
+    <>
+      <rect x="6" y="4" width="12" height="17" rx="2" />
+      <path d="M9 4h6v3H9z" />
+    </>
+  ),
+  back: <path d="M15 5 8 12l7 7" />,
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  eyeOff: (
+    <path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+  ),
+  download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </>
+  ),
+  chevron: <path d="m9 6 6 6-6 6" />,
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="m10.8 12.2 8.7-8.7M15.5 7.5l2.5 2.5M18 5l2 2" />
+    </>
+  ),
+  shield: <path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6zM9 12l2 2 4-4" />,
+  trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" />,
+  offline: (
+    <path d="M3 3l18 18M8.5 8.6A8 8 0 0 0 5 10.5M12 6.5a12 12 0 0 1 9 3.5M8.5 14a5 5 0 0 1 6-1M12 19h.01" />
+  ),
+};
+
+export type IconName = keyof typeof SHAPES;
+
+interface IconProps {
+  name: IconName;
+  className?: string;
+  strokeWidth?: number;
+}
+
+export function Icon({ name, className = 'size-5', strokeWidth = 1.8 }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={`shrink-0 fill-none stroke-current ${className}`}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {SHAPES[name]}
+    </svg>
+  );
+}

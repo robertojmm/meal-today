@@ -1,0 +1,31 @@
+name: meal-today
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: meal-today-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-meal_today}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meal_today_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-meal_today}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - meal_today_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-meal_today} -d ${POSTGRES_DB:-meal_today}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: meal-today-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory-policy noeviction
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+
+volumes:
+  meal_today_pgdata:

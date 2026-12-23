@@ -1,0 +1,23 @@
+{
+  "name": "@meal-today/in-process-domain-event-publisher",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test \"src/**/*.spec.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@meal-today/domain-driven-design-application": "workspace:*",
+    "@meal-today/domain-driven-design-domain": "workspace:*",
+    "@nestjs/common": "catalog:"
+  },
+  "devDependencies": {
+    "@meal-today/custom-types": "workspace:*",
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

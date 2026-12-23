@@ -1,0 +1,27 @@
+{
+  "name": "@meal-today/database",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test \"src/**/*.spec.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "migrate:make": "tsx src/make-migration.ts"
+  },
+  "dependencies": {
+    "@meal-today/custom-types": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "better-auth": "catalog:",
+    "kysely": "catalog:",
+    "pg": "catalog:"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "typescript": "catalog:",
+    "tsx": "catalog:"
+  }
+}

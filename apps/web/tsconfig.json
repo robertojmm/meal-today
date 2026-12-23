@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "paths": {
+      "@meal-today/collection-domain": ["../../libs/collection/domain/src/index.ts"],
+      "@meal-today/custom-types": ["../../libs/custom-types/src/index.ts"],
+      "@meal-today/domain-driven-design-domain": [
+        "../../libs/domain-driven-design/domain/src/index.ts"
+      ],
+      "@meal-today/reading-domain": ["../../libs/reading/domain/src/index.ts"],
+      "@meal-today/shared-kernel": ["../../libs/shared-kernel/src/index.ts"],
+      "@meal-today/sync-protocol": ["../../libs/sync/protocol/src/index.ts"]
+    },
+    "types": ["vite/client", "vite-plugin-pwa/react", "node"]
+  },
+  "include": ["src", "vite.config.mts"]
+}

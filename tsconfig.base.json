@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@meal-today/account-application": ["libs/account/application/src/index.ts"],
+      "@meal-today/account-domain": ["libs/account/domain/src/index.ts"],
+      "@meal-today/account-infrastructure": ["libs/account/infrastructure/src/index.ts"],
+      "@meal-today/domain-driven-design-application": [
+        "libs/domain-driven-design/application/src/index.ts"
+      ],
+      "@meal-today/domain-driven-design-domain": ["libs/domain-driven-design/domain/src/index.ts"],
+      "@meal-today/meals-domain": ["libs/meals/domain/src/index.ts"],
+      "@meal-today/*": ["libs/*/src/index.ts"]
+    }
+  }
+}

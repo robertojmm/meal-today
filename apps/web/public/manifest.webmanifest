@@ -1,0 +1,12 @@
+{
+  "name": "Meal today",
+  "short_name": "Meal today",
+  "description": "Ideas para decidir qué comer hoy.",
+  "lang": "es",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121317",
+  "theme_color": "#121317",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

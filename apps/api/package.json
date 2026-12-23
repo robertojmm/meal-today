@@ -1,0 +1,49 @@
+{
+  "name": "@meal-today/api",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/main.js",
+  "scripts": {
+    "dev": "tsx watch --env-file=.local.env src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@meal-today/account-infrastructure": "workspace:*",
+    "@meal-today/auth": "workspace:*",
+    "@meal-today/database": "workspace:*",
+    "@meal-today/domain-driven-design-application": "workspace:*",
+    "@meal-today/domain-driven-design-domain": "workspace:*",
+    "@meal-today/schema": "workspace:*",
+    "@meal-today/temporary-store": "workspace:*",
+
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/platform-express": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@nestjs/terminus": "catalog:",
+    "nestjs-pino": "catalog:",
+    "pino": "catalog:",
+    "@sinclair/typebox": "catalog:",
+    "kysely": "catalog:",
+    "pg": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "swagger-ui-express": "catalog:",
+    "better-auth": "catalog:"
+  },
+  "devDependencies": {
+    "@meal-today/custom-types": "workspace:*",
+
+    "@electric-sql/pglite": "catalog:",
+    "@nestjs/testing": "catalog:",
+    "pino-pretty": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "@types/swagger-ui-express": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

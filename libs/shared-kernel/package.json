@@ -1,0 +1,21 @@
+{
+  "name": "@meal-today/shared-kernel",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test \"src/**/*.spec.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.pure.json --noEmit"
+  },
+  "dependencies": {
+    "@meal-today/domain-driven-design-domain": "workspace:*"
+  },
+  "devDependencies": {
+    "@meal-today/custom-types": "workspace:*",
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

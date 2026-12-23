@@ -1,0 +1,45 @@
+import { usernameClient } from 'better-auth/client/plugins';
+import { createAuthClient } from 'better-auth/react';
+
+import { queryClient } from '../api/query-client';
+import { type RememberedUser, readRememberedUser, rememberUser } from './remembered-user';
+
+export const authClient = createAuthClient({
+  baseURL: window.location.origin,
+  plugins: [usernameClient()],
+});
+
+export function startSession(): RememberedUser | null {
+  const user = readRememberedUser(localStorage);
+
+  if (user) {
+    authClient.hydrateSession({ user } as Parameters<typeof authClient.hydrateSession>[0]);
+  }
+
+  authClient.$store.atoms.session.subscribe(state => rememberUser(localStorage, state));
+
+  return user;
+}
+
+export async function signOut(): Promise<boolean> {
+  const { error } = await authClient.signOut();
+
+  if (error) {
+    return false;
+  }
+  queryClient.clear();
+
+  return true;
+}
+
+export function useSession() {
+  return authClient.useSession();
+}
+
+export function isAdmin(user: object): boolean {
+  return 'role' in user && user.role === 'admin';
+}
+
+export function nameOf(user?: Pick<RememberedUser, 'name' | 'username' | 'displayUsername'>) {
+  return user?.displayUsername ?? user?.username ?? user?.name ?? '';
+}
