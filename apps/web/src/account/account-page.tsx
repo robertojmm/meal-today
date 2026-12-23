@@ -10,6 +10,7 @@ import { BackButton } from '../components/back-button';
 import { SMALL_MAIN_BUTTON, SMALL_OTHER_BUTTON } from '../components/button-styles';
 import { Icon, type IconName } from '../components/icon';
 import { PageLayout } from '../components/page-layout';
+import { FamilySection } from '../family/components/family-section';
 import { forgetMeals } from '../meals/meals';
 import { pushBeforeLeaving, signOutOfMeals } from '../meals/sync';
 import { AvatarPicker } from '../profile/components/avatar-picker';
@@ -80,6 +81,9 @@ export default function AccountPage() {
         <div className="mt-5 flex flex-col gap-4">
           <Section icon="user" title={t('profile.title')}>
             <AvatarPicker userId={user.id} name={nameOf(user)} isOnline={isOnline} />
+          </Section>
+          <Section icon="family" title={t('family.title')}>
+            <FamilySection userId={user.id} isOnline={isOnline} />
           </Section>
           <SignOutSection onSigningOut={setIsSigningOut} />
           <PasswordSection isOnline={isOnline} />

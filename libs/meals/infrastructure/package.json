@@ -15,6 +15,7 @@
     "@meal-today/domain-driven-design-domain": "workspace:*",
     "@meal-today/kysely-unit-of-work": "workspace:*",
     "@meal-today/meals-application": "workspace:*",
+    "@meal-today/meals-domain": "workspace:*",
     "@meal-today/meals-sync": "workspace:*",
     "@meal-today/schema": "workspace:*",
     "@meal-today/schema-validation-pipe": "workspace:*",

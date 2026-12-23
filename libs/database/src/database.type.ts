@@ -1,5 +1,6 @@
 import {
   AccountTable,
+  FamilyTable,
   MealSyncTable,
   ProfileTable,
   RecoveryCodeTable,
@@ -8,6 +9,7 @@ import {
 
 export interface Database
   extends AccountTable,
+    FamilyTable,
     MealSyncTable,
     ProfileTable,
     RecoveryCodeTable,

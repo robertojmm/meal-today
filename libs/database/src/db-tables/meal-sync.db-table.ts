@@ -6,14 +6,14 @@ export interface MealSyncTable {
 }
 
 export interface MealSyncStateTuple {
-  userId: string;
+  familyId: string;
   seq: ColumnType<number, number | undefined, number>;
   recipeBookId: string;
   shoppingListId: string;
 }
 
 export interface MealFieldTuple {
-  userId: string;
+  familyId: string;
   record: string;
   field: string;
   /** Read back as JSON; written as JSON text. `null` when the field is not there. */

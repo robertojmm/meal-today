@@ -64,6 +64,7 @@ export const PullChangesResponseSchema = Schema.create(Type =>
     changes: Type.Array(ChangeSchema(Type)),
     cursor: Type.Integer(),
     hasMore: Type.Boolean(),
+    familyId: Type.String({ description: 'When it changes, a device pulls everything again' }),
     recipeBookId: Type.String(),
     shoppingListId: Type.String(),
   }),

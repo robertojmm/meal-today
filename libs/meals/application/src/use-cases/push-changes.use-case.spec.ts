@@ -9,13 +9,19 @@ import {
   type FieldChange,
   FieldStore,
   Hlc,
+  personalStore,
   snapshotOfDay,
   snapshotOfDishes,
   snapshotOfShoppingList,
 } from '@meal-today/meals-sync';
 
 import { PullChangesQuery } from '../queries/pull-changes.query';
-import { FixedClock, ImmediateUnitOfWork, InMemoryFields } from '../test-support/fakes';
+import {
+  FixedClock,
+  ImmediateUnitOfWork,
+  InMemoryFamilies,
+  InMemoryFields,
+} from '../test-support/fakes';
 import { CLOCK_TOLERANCE_IN_MS, PushChangesUseCase } from './push-changes.use-case';
 
 const USER = 'user-1';
@@ -36,12 +42,14 @@ describe('PushChangesUseCase', () => {
   let push: PushChangesUseCase;
   let pull: PullChangesQuery;
 
-  const storeOf = async () => FieldStore.of(await fields.findAll(USER));
+  // What the user sees of the fields of their family, a family of one here.
+  const storeOf = async () => personalStore(FieldStore.of(await fields.findAll(USER)), USER);
 
   beforeEach(() => {
     fields = new InMemoryFields();
-    push = new PushChangesUseCase(fields, new ImmediateUnitOfWork(), new FixedClock(NOW));
-    pull = new PullChangesQuery(fields, 3);
+    const families = new InMemoryFamilies(fields);
+    push = new PushChangesUseCase(fields, families, new ImmediateUnitOfWork(), new FixedClock(NOW));
+    pull = new PullChangesQuery(fields, families, 3);
   });
 
   test('keeps the changes of a device', async () => {

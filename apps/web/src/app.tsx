@@ -9,6 +9,7 @@ const CataloguePage = lazy(() => import('./recipes/catalogue-page'));
 const DishFormPage = lazy(() => import('./recipes/dish-form-page'));
 const HistoryPage = lazy(() => import('./history/history-page'));
 const IdeasPage = lazy(() => import('./ideas/ideas-page'));
+const JoinFamilyPage = lazy(() => import('./family/join-family-page'));
 const RecipesPage = lazy(() => import('./recipes/recipes-page'));
 const RecoverPage = lazy(() => import('./account/recover-page'));
 const RecoveryCodePage = lazy(() => import('./account/recovery-code-page'));
@@ -32,6 +33,7 @@ export function App() {
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/family/:token" element={<JoinFamilyPage />} />
         <Route path="/account/recovery-code" element={<RecoveryCodePage />} />
         <Route path="/recover" element={<RecoverPage />} />
         <Route path="/sign-in" element={<SignIn />} />

@@ -708,6 +708,9 @@ importers:
       '@meal-today/meals-application':
         specifier: workspace:*
         version: link:../application
+      '@meal-today/meals-domain':
+        specifier: workspace:*
+        version: link:../domain
       '@meal-today/meals-sync':
         specifier: workspace:*
         version: link:../sync

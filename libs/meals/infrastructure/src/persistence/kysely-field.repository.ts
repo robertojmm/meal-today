@@ -13,38 +13,38 @@ export class KyselyFieldRepository extends FieldRepository {
     super();
   }
 
-  async lock(userId: string): Promise<SyncAccount> {
-    await this.create(userId);
+  async lock(familyId: string): Promise<SyncAccount> {
+    await this.create(familyId);
 
     return this.uow.db
       .selectFrom('mealSyncState')
       .select(['seq', 'recipeBookId', 'shoppingListId'])
-      .where('userId', '=', userId)
+      .where('familyId', '=', familyId)
       .forUpdate()
       .executeTakeFirstOrThrow();
   }
 
-  async findOrCreate(userId: string): Promise<SyncAccount> {
-    await this.create(userId);
+  async findOrCreate(familyId: string): Promise<SyncAccount> {
+    await this.create(familyId);
 
     return this.uow.db
       .selectFrom('mealSyncState')
       .select(['seq', 'recipeBookId', 'shoppingListId'])
-      .where('userId', '=', userId)
+      .where('familyId', '=', familyId)
       .executeTakeFirstOrThrow();
   }
 
-  async findAll(userId: string): Promise<FieldChange[]> {
+  async findAll(familyId: string): Promise<FieldChange[]> {
     const rows = await this.uow.db
       .selectFrom('mealField')
       .select(['record', 'field', 'value', 'hlc'])
-      .where('userId', '=', userId)
+      .where('familyId', '=', familyId)
       .execute();
 
     return rows.map(toChange);
   }
 
-  async save(userId: string, changes: readonly FieldChange[]): Promise<void> {
+  async save(familyId: string, changes: readonly FieldChange[]): Promise<void> {
     if (changes.length === 0) {
       return;
     }
@@ -52,7 +52,7 @@ export class KyselyFieldRepository extends FieldRepository {
     const { seq: last } = await this.uow.db
       .updateTable('mealSyncState')
       .set(eb => ({ seq: eb('seq', '+', changes.length) }))
-      .where('userId', '=', userId)
+      .where('familyId', '=', familyId)
       .returning('seq')
       .executeTakeFirstOrThrow();
     const first = last - changes.length + 1;
@@ -61,7 +61,7 @@ export class KyselyFieldRepository extends FieldRepository {
       .insertInto('mealField')
       .values(
         changes.map(({ record, field, value, hlc }, index) => ({
-          userId,
+          familyId,
           record,
           field,
           value: value === null ? null : JSON.stringify(value),
@@ -70,7 +70,7 @@ export class KyselyFieldRepository extends FieldRepository {
         })),
       )
       .onConflict(conflict =>
-        conflict.columns(['userId', 'record', 'field']).doUpdateSet(eb => ({
+        conflict.columns(['familyId', 'record', 'field']).doUpdateSet(eb => ({
           value: eb.ref('excluded.value'),
           hlc: eb.ref('excluded.hlc'),
           seq: eb.ref('excluded.seq'),
@@ -80,11 +80,11 @@ export class KyselyFieldRepository extends FieldRepository {
       .execute();
   }
 
-  async findSince(userId: string, seq: number, limit: number): Promise<NumberedChange[]> {
+  async findSince(familyId: string, seq: number, limit: number): Promise<NumberedChange[]> {
     const rows = await this.uow.db
       .selectFrom('mealField')
       .select(['record', 'field', 'value', 'hlc', 'seq'])
-      .where('userId', '=', userId)
+      .where('familyId', '=', familyId)
       .where('seq', '>', seq)
       .orderBy('seq')
       .limit(limit)
@@ -93,16 +93,16 @@ export class KyselyFieldRepository extends FieldRepository {
     return rows.map(row => ({ seq: row.seq, change: toChange(row) }));
   }
 
-  /** The first time an account syncs, it gets its own recipe book and shopping list. */
-  private async create(userId: string): Promise<void> {
+  /** The first time a family syncs, it gets its own recipe book and shopping list. */
+  private async create(familyId: string): Promise<void> {
     await this.uow.db
       .insertInto('mealSyncState')
       .values({
-        userId,
+        familyId,
         recipeBookId: Uuid.generate().toPrimitives(),
         shoppingListId: Uuid.generate().toPrimitives(),
       })
-      .onConflict(conflict => conflict.column('userId').doNothing())
+      .onConflict(conflict => conflict.column('familyId').doNothing())
       .execute();
   }
 }

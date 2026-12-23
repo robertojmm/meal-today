@@ -1,6 +1,7 @@
 import { Ingredient, MAX_INGREDIENTS } from '@meal-today/meals-domain';
 
 import { isOlder, type StoredDish, storedDishes } from './aggregate-fields';
+import { isBan } from './bans';
 import { type FieldChange, type FieldStore, idOf, recordOf } from './field-store';
 
 const SKIPPED = 'skipped/';
@@ -10,7 +11,7 @@ const MAX_ROUNDS = 8;
  * Makes the changes the server decides by itself after a push, and applies them to the store:
  *
  * - Two live dishes with the same name merge into the older one. The other is deleted, pointing to it,
- *   its ingredients join the older one's, being banned wins, and so does having a kind.
+ *   its ingredients join the older one's, being banned wins for each person, and so does having a kind.
  * - Days that skipped or chose a merged dish point to the dish it was merged into.
  *
  * Each round is stamped apart, as a change may follow from the previous one. Settling a settled store
@@ -52,16 +53,14 @@ function mergeClashes(store: FieldStore, hlc: string): FieldChange[] {
     const [kept, ...merged] = [...group].sort((a, b) => (isOlder(a, b) ? -1 : 1));
     const record = recordOf('dish', kept.dish.id);
     const ingredients = joinIngredients([kept, ...merged].map(({ dish }) => dish.ingredients));
-    const bannedAt = [kept, ...merged]
-      .map(({ dish }) => dish.bannedAt)
-      .filter(each => typeof each === 'string')
-      .sort()[0];
 
     if (JSON.stringify(ingredients) !== JSON.stringify(kept.dish.ingredients)) {
       changes.push({ record, field: 'ingredients', value: ingredients, hlc });
     }
-    if (bannedAt && !kept.dish.bannedAt) {
-      changes.push({ record, field: 'bannedAt', value: bannedAt, hlc });
+    for (const [field, value] of earliestBans(store, [kept, ...merged])) {
+      if (store.value(record, field) === null) {
+        changes.push({ record, field, value, hlc });
+      }
     }
     const kind = merged.find(({ dish }) => dish.group)?.dish.group;
     if (kind && !kept.dish.group) {
@@ -78,6 +77,23 @@ function mergeClashes(store: FieldStore, hlc: string): FieldChange[] {
   }
 
   return changes;
+}
+
+/** Each ban on any of the dishes, with its earliest date. */
+function earliestBans(store: FieldStore, dishes: readonly StoredDish[]): Map<string, string> {
+  const bans = new Map<string, string>();
+
+  for (const { dish } of dishes) {
+    for (const [field, { value }] of store.fieldsOf(recordOf('dish', dish.id))) {
+      const current = bans.get(field);
+
+      if (isBan(field) && typeof value === 'string' && (!current || value < current)) {
+        bans.set(field, value);
+      }
+    }
+  }
+
+  return bans;
 }
 
 function joinIngredients(lists: readonly string[][]): string[] {

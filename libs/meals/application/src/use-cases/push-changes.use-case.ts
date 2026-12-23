@@ -4,13 +4,15 @@ import {
   type FieldChange,
   FieldStore,
   Hlc,
-  HybridClock,
-  SERVER_DEVICE_ID,
+  personalStore,
   settle,
+  toFamily,
 } from '@meal-today/meals-sync';
 
+import type { FamilyRepository } from '../ports/family-repository';
 import type { FieldRepository } from '../ports/field-repository';
 import { isValidChange } from '../services/check-change';
+import { type FieldKey, keyOf, latestOf, serverStamps } from '../services/stored-fields';
 
 export const MAX_CHANGES_AT_ONCE = 500;
 /** How far ahead of the server a device may stamp; any further, and it would win every conflict. */
@@ -34,13 +36,15 @@ export interface PushedChanges {
 }
 
 /**
- * Keeps the changes a device made, each checked by the domain and kept only if it is the latest of its
- * field. Then settles what the changes may have left, such as two dishes with the same name. Sending a
- * change again is harmless: it is already there, so it is superseded.
+ * Keeps the changes a device made in the fields of its family, each checked by the domain and kept
+ * only if it is the latest of its field. Then settles what the changes may have left, such as two
+ * dishes with the same name. Sending a change again is harmless: it is already there, so it is
+ * superseded. Each change is checked as the person sees the family: with their bans, not the others'.
  */
 export class PushChangesUseCase extends UseCase<PushChangesInput, PushedChanges> {
   constructor(
     private readonly fields: FieldRepository,
+    private readonly families: FamilyRepository,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
   ) {
@@ -49,10 +53,12 @@ export class PushChangesUseCase extends UseCase<PushChangesInput, PushedChanges>
 
   execute({ userId, changes }: PushChangesInput): Promise<PushedChanges> {
     return this.uow.run(async () => {
-      const account = await this.fields.lock(userId);
-      const store = FieldStore.of(await this.fields.findAll(userId));
+      const familyId = await this.families.familyOf(userId);
+      const account = await this.fields.lock(familyId);
+      const store = FieldStore.of(await this.fields.findAll(familyId));
+      const seen = personalStore(store, userId);
       const now = this.clock.now().getTime();
-      const touched = new Map<string, { record: string; field: string }>();
+      const touched = new Map<string, FieldKey>();
 
       const results = changes.map((change): ChangeOutcome => {
         const hlc = readHlc(change.hlc);
@@ -63,13 +69,15 @@ export class PushChangesUseCase extends UseCase<PushChangesInput, PushedChanges>
         if (hlc.isAheadOf(now, CLOCK_TOLERANCE_IN_MS)) {
           return { status: 'rejected', reason: 'clock-ahead' };
         }
-        if (!isValidChange(store, change, account.shoppingListId)) {
+        if (!isValidChange(seen, change, account.shoppingListId)) {
           return { status: 'rejected', reason: 'invalid' };
         }
-        if (!store.apply(change)) {
+        const kept = toFamily(change, userId);
+        if (!store.apply(kept)) {
           return { status: 'superseded' };
         }
-        touched.set(keyOf(change), change);
+        seen.apply(change);
+        touched.set(keyOf(kept), kept);
 
         return { status: 'accepted' };
       });
@@ -78,17 +86,7 @@ export class PushChangesUseCase extends UseCase<PushChangesInput, PushedChanges>
         for (const change of settle(store, serverStamps(store, now))) {
           touched.set(keyOf(change), change);
         }
-        await this.fields.save(
-          userId,
-          [...touched.values()].map(({ record, field }) => {
-            const { value, hlc } = store.get(record, field) as {
-              value: FieldChange['value'];
-              hlc: string;
-            };
-
-            return { record, field, value, hlc };
-          }),
-        );
+        await this.fields.save(familyId, latestOf(store, touched.values()));
       }
 
       return { results, serverTime: now };
@@ -106,19 +104,4 @@ function readHlc(text: string): Hlc | undefined {
 
     throw error;
   }
-}
-
-function keyOf({ record, field }: { record: string; field: string }): string {
-  return `${record}\n${field}`;
-}
-
-/** Stamps of the server, after every change it knows of. */
-function serverStamps(store: FieldStore, now: number): () => string {
-  const clock = new HybridClock(SERVER_DEVICE_ID, () => now);
-
-  for (const { hlc } of store.changes()) {
-    clock.receive(Hlc.fromString(hlc));
-  }
-
-  return () => clock.tick().toPrimitives();
 }

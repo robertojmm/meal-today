@@ -157,6 +157,43 @@ export const es = {
     styles: { notionists: 'Estilo boceto', lorelei: 'Estilo ilustración' },
     another: 'Otra cara',
   },
+  family: {
+    title: 'Tu familia',
+    you: 'tú',
+    alone:
+      'Ahora mismo estás tú solo. Crea un enlace y pásaselo a quien viva contigo: compartiréis las recetas, lo que coméis cada día y la lista de la compra.',
+    together:
+      'Compartís las recetas, lo que coméis cada día y la lista de la compra. Lo que no quieres que te propongan es solo tuyo.',
+    makeLink: 'Crear enlace para unirse',
+    newLink: 'Crear otro enlace',
+    newLinkHint: 'El anterior dejará de valer.',
+    linkLabel: 'Enlace para unirse',
+    expires: 'Vale hasta el {{date}}.',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    share: 'Compartir',
+    shareText: 'Únete a mi familia en Meal today para decidir juntos qué comemos',
+    leave: 'Salir de la familia',
+    leaveQuestion:
+      '¿Te llevas una copia de las recetas y de lo que habéis comido? La lista de la compra se queda en la familia.',
+    leaveWithCopy: 'Salir con una copia',
+    leaveEmpty: 'Salir sin nada',
+    failed: 'No ha salido bien. Vuelve a intentarlo con conexión.',
+    join: {
+      title: 'Únete a la familia',
+      who: 'Te invitan a la familia de {{names}}.',
+      what: 'Tus recetas se juntarán con las suyas, y las que se llamen igual se quedan en una. Compartiréis lo que coméis cada día y la lista de la compra.',
+      bans: 'Los platos que no quieres que te propongan siguen siendo solo tuyos.',
+      button: 'Unirme',
+      yours: 'Ya estás en esta familia.',
+      leaveFirst:
+        'Ahora estás en otra familia. Para unirte a esta, sal antes de la tuya desde Cuenta.',
+      toAccount: 'Ir a Cuenta',
+      toHome: 'Ir al inicio',
+      expired: 'Este enlace ya no vale. Pide a quien te lo pasó que cree otro.',
+      joined: '¡Ya sois familia!',
+    },
+  },
   theme: {
     label: 'Tema',
     system: 'Auto',

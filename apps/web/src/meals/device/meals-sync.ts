@@ -19,6 +19,8 @@ export interface SyncServer {
 }
 
 const CURSOR = 'cursor';
+/** The family the fields on the device belong to. */
+const FAMILY = 'family';
 export const PUSH_SIZE = 500;
 /** Enough for months offline; whatever is left goes on the next sync. */
 const MAX_PUSHES = 20;
@@ -87,14 +89,25 @@ export class MealsSync {
     return rejected;
   }
 
-  private async pull(fromTheStart: boolean): Promise<boolean> {
+  private async pull(again: boolean): Promise<boolean> {
+    let fromTheStart = again;
     let since = fromTheStart ? 0 : Number((await this.database.settings.get(CURSOR))?.value ?? 0);
     let changed = false;
 
     for (let hasMore = true; hasMore; ) {
       const page = await this.server.pull(since);
 
+      if (await this.isAnotherFamily(page.familyId)) {
+        await this.forgetFamily();
+        fromTheStart = true;
+        if (since > 0) {
+          since = 0;
+          continue;
+        }
+      }
+
       await this.database.transaction('rw', this.database.everything, async () => {
+        await this.database.settings.put({ key: FAMILY, value: page.familyId });
         const adopted = await this.adopt(page);
         const applied = await this.apply(page.changes);
 
@@ -109,6 +122,28 @@ export class MealsSync {
     }
 
     return changed;
+  }
+
+  /** Whether the person joined or left a family since the last pull. The first one adopts it. */
+  private async isAnotherFamily(familyId: string): Promise<boolean> {
+    const known = (await this.database.settings.get(FAMILY))?.value;
+
+    return known !== undefined && known !== familyId;
+  }
+
+  /**
+   * Leaves only what is still to be pushed, which goes to the new family, so that everything else is
+   * pulled again from the start.
+   */
+  private async forgetFamily(): Promise<void> {
+    await this.database.transaction('rw', this.database.everything, async () => {
+      const waiting = await this.database.outbox.toArray();
+
+      await this.database.fields.clear();
+      await this.database.fields.bulkPut(waiting);
+      await this.database.days.clear();
+      await this.database.settings.delete(CURSOR);
+    });
   }
 
   /** The device takes the ids of the account, so a shared recipe book later needs no new ids. */

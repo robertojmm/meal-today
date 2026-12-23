@@ -5,8 +5,18 @@ import { beforeEach, describe, test } from 'node:test';
 import Dexie from 'dexie';
 
 import { Clock } from '@meal-today/domain-driven-design-application';
-import { PullChangesQuery, PushChangesUseCase } from '@meal-today/meals-application';
-import { ImmediateUnitOfWork, InMemoryFields } from '@meal-today/meals-application/testing';
+import {
+  JoinFamilyUseCase,
+  LeaveFamilyUseCase,
+  PullChangesQuery,
+  PushChangesUseCase,
+  ShareFamilyLinkUseCase,
+} from '@meal-today/meals-application';
+import {
+  ImmediateUnitOfWork,
+  InMemoryFamilies,
+  InMemoryFields,
+} from '@meal-today/meals-application/testing';
 import { Dish, DishGroup, Ingredient, MealDay } from '@meal-today/meals-domain';
 import type { FieldChange } from '@meal-today/meals-sync';
 
@@ -25,21 +35,34 @@ class TestClock extends Clock {
 }
 
 /** The use cases of the server, with its fields in memory, and pulls in small pages. */
-class MemoryServer implements SyncServer {
+class Backend {
   readonly fields = new InMemoryFields();
-  private readonly pushChanges = new PushChangesUseCase(
-    this.fields,
-    new ImmediateUnitOfWork(),
-    new TestClock(),
-  );
-  private readonly pullChanges = new PullChangesQuery(this.fields, 4);
+  readonly families = new InMemoryFamilies(this.fields);
+  private readonly uow = new ImmediateUnitOfWork();
+  readonly push = new PushChangesUseCase(this.fields, this.families, this.uow, new TestClock());
+  readonly pull = new PullChangesQuery(this.fields, this.families, 4);
+  readonly share = new ShareFamilyLinkUseCase(this.families, this.uow, new TestClock());
+  readonly join = new JoinFamilyUseCase(this.families, this.fields, this.uow, new TestClock());
+  readonly leave = new LeaveFamilyUseCase(this.families, this.fields, this.uow);
+}
+
+/** The server as one person's devices reach it. */
+class MemoryServer implements SyncServer {
+  constructor(
+    readonly backend = new Backend(),
+    readonly userId = 'user',
+  ) {}
+
+  get fields() {
+    return this.backend.fields;
+  }
 
   push(changes: FieldChange[]) {
-    return this.pushChanges.execute({ userId: 'user', changes: structuredClone(changes) });
+    return this.backend.push.execute({ userId: this.userId, changes: structuredClone(changes) });
   }
 
   async pull(since: number) {
-    return structuredClone(await this.pullChanges.execute({ userId: 'user', since }));
+    return structuredClone(await this.backend.pull.execute({ userId: this.userId, since }));
   }
 }
 
@@ -219,7 +242,10 @@ describe('MealsSync', () => {
       const list = await each.store.shoppingList();
 
       assert.deepEqual(list.toPrimitives().items, [{ ingredient: 'tomates', bought: true }]);
-      assert.equal(list.id.toPrimitives(), server.fields.accounts.get('user')?.shoppingListId);
+      assert.equal(
+        list.id.toPrimitives(),
+        server.fields.accounts.get(await server.backend.families.familyOf('user'))?.shoppingListId,
+      );
     }
   });
 
@@ -244,6 +270,47 @@ describe('MealsSync', () => {
     assert.deepEqual(
       (await laptop.store.day(TODAY)).skipped.map(id => id.toPrimitives()),
       [pisto.id],
+    );
+  });
+
+  test('joining a family brings its recipes to every device, and leaving takes a copy', async () => {
+    const other = new MemoryServer(server.backend, 'ana');
+    const anasPhone = device(other);
+    await anasPhone.store.start();
+    await addDish(anasPhone, 'Paella', ['arroz']);
+    await anasPhone.sync();
+    await addDish(phone, 'Pisto', ['calabacín']);
+    await phone.sync();
+    await laptop.sync();
+
+    const { token } = await server.backend.share.execute({ userId: 'ana' });
+    await server.backend.join.execute({ userId: 'user', token });
+    // Something done on the laptop meanwhile still gets there.
+    await addDish(laptop, 'Gazpacho', ['tomates']);
+
+    await laptop.sync();
+    await phone.sync();
+    await anasPhone.sync();
+
+    for (const each of [phone, laptop, anasPhone]) {
+      assert.deepEqual((await dishesOf(each)).map(({ name }) => name).sort(), [
+        'Gazpacho',
+        'Paella',
+        'Pisto',
+      ]);
+    }
+    assert.equal(
+      (await phone.store.recipeBook()).id.toPrimitives(),
+      (await anasPhone.store.recipeBook()).id.toPrimitives(),
+    );
+
+    await server.backend.leave.execute({ userId: 'user', keepCopy: false });
+    await phone.sync();
+
+    assert.deepEqual(await dishesOf(phone), []);
+    assert.notEqual(
+      (await phone.store.recipeBook()).id.toPrimitives(),
+      (await anasPhone.store.recipeBook()).id.toPrimitives(),
     );
   });
 });
