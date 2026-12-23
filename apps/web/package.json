@@ -9,8 +9,12 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@dicebear/core": "catalog:",
+    "@dicebear/lorelei": "catalog:",
+    "@dicebear/notionists": "catalog:",
     "@fontsource-variable/fredoka": "catalog:",
     "@fontsource/patrick-hand": "catalog:",
+    "@meal-today/account-domain": "workspace:*",
     "@meal-today/domain-driven-design-domain": "workspace:*",
     "@meal-today/meals-domain": "workspace:*",
     "@meal-today/meals-sync": "workspace:*",

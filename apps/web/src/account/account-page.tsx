@@ -12,6 +12,7 @@ import { Icon, type IconName } from '../components/icon';
 import { PageLayout } from '../components/page-layout';
 import { forgetMeals } from '../meals/meals';
 import { pushBeforeLeaving, signOutOfMeals } from '../meals/sync';
+import { AvatarPicker } from '../profile/components/avatar-picker';
 import { useIsOnline } from '../pwa/use-is-online';
 import { useCreateRecoveryCode, useRecoveryCodeStatus } from './api';
 import { RecoveryCodePanel } from './components/recovery-code-panel';
@@ -77,6 +78,9 @@ export default function AccountPage() {
       {!isOnline && <p className={`mt-4 ${ALERT}`}>{t('account.needsConnection')}</p>}
       {user && (
         <div className="mt-5 flex flex-col gap-4">
+          <Section icon="user" title={t('profile.title')}>
+            <AvatarPicker userId={user.id} name={nameOf(user)} isOnline={isOnline} />
+          </Section>
           <SignOutSection onSigningOut={setIsSigningOut} />
           <PasswordSection isOnline={isOnline} />
           <RecoverySection userId={user.id} username={nameOf(user)} isOnline={isOnline} />

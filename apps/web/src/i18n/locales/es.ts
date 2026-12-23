@@ -151,6 +151,12 @@ export const es = {
     onDevice:
       'Tus recetas y lo que comes se guardan en este dispositivo. Con una cuenta, llegan también a tus otros dispositivos.',
   },
+  profile: {
+    title: 'Tu cara',
+    styleLabel: 'Estilo',
+    styles: { notionists: 'Estilo boceto', lorelei: 'Estilo ilustración' },
+    another: 'Otra cara',
+  },
   theme: {
     label: 'Tema',
     system: 'Auto',

@@ -153,6 +153,12 @@ export const en: Translations = {
     onDevice:
       'Your recipes and meals are kept on this device. With an account, they reach your other devices too.',
   },
+  profile: {
+    title: 'Your face',
+    styleLabel: 'Style',
+    styles: { notionists: 'Sketch style', lorelei: 'Illustrated style' },
+    another: 'Another face',
+  },
   theme: {
     label: 'Theme',
     system: 'Auto',

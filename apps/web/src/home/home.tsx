@@ -1,13 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 
-import { useSession } from '../auth/auth-client';
+import { nameOf, useSession } from '../auth/auth-client';
 import { Cloche } from '../components/cloche';
 import { Icon } from '../components/icon';
 import { FridgeLayout } from '../meals/components/fridge-layout';
 import { Note } from '../meals/components/note';
 import { today, useDay, useHistory, useIsWelcomed, useShoppingList } from '../meals/meals';
 import { dayName } from '../meals/when';
+import { useProfile } from '../profile/api';
+import { Avatar } from '../profile/components/avatar';
 
 export function Home() {
   const { t, i18n } = useTranslation();
@@ -27,7 +29,12 @@ export function Home() {
     <FridgeLayout>
       <title>{t('home.title')}</title>
       <header className="flex items-center justify-between">
-        <span className="font-semibold text-[15px] text-muted">{dayName(i18n.language, date)}</span>
+        <div className="flex flex-col gap-1.5">
+          <span className="font-semibold text-[15px] text-muted">
+            {dayName(i18n.language, date)}
+          </span>
+          {session.data && <Me user={session.data.user} />}
+        </div>
         <Link
           to="/settings"
           aria-label={t('settings.title')}
@@ -87,5 +94,23 @@ export function Home() {
         </Link>
       </div>
     </FridgeLayout>
+  );
+}
+
+/** Who is using the app: their face and name, which lead to their account. */
+function Me({ user }: { user: Parameters<typeof nameOf>[0] & { id: string } }) {
+  const { t } = useTranslation();
+  const profile = useProfile(user.id);
+  const name = nameOf(user);
+
+  return (
+    <Link
+      to="/account"
+      aria-label={t('account.title')}
+      className="-ml-1 flex items-center gap-2 self-start rounded-full py-1 pr-3 pl-1 hover:bg-raised/65"
+    >
+      <Avatar avatar={profile.data?.avatar} name={name} className="size-9 text-base" />
+      <span className="font-bold text-[17px]">{name}</span>
+    </Link>
   );
 }

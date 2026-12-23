@@ -4,6 +4,7 @@ import { ApiError, getJson, isUnreachable, postJson } from '../api/client';
 import { queryClient } from '../api/query-client';
 import { authClient, signOut } from '../auth/auth-client';
 import { readRememberedUser } from '../auth/remembered-user';
+import { forgetProfile } from '../profile/remembered-profile';
 import { MealsSync, type SyncServer } from './device/meals-sync';
 import { forgetMeals, MEALS, mealsDatabase, startMeals } from './meals';
 
@@ -100,8 +101,12 @@ export async function pushBeforeLeaving(): Promise<number> {
 export async function signOutOfMeals(): Promise<boolean> {
   clearTimeout(timer);
   await running;
+  const userId = readRememberedUser(localStorage)?.id;
   if (!(await signOut())) {
     return false;
+  }
+  if (userId) {
+    forgetProfile(localStorage, userId);
   }
   await forgetMeals();
 

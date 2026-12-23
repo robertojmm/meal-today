@@ -10,6 +10,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "paths": {
+      "@meal-today/account-domain": ["../../libs/account/domain/src/index.ts"],
       "@meal-today/custom-types": ["../../libs/custom-types/src/index.ts"],
       "@meal-today/domain-driven-design-domain": [
         "../../libs/domain-driven-design/domain/src/index.ts"

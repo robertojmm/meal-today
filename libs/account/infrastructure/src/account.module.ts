@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
 
 import {
+  ChangeAvatarUseCase,
   CreateRecoveryCodeUseCase,
   Credentials,
+  GetProfileQuery,
   GetRecoveryCodeStatusQuery,
+  ProfileRepository,
   RecoverAccountUseCase,
   RecoveryCodeRepository,
   RecoveryCodeSecrets,
@@ -15,17 +18,34 @@ import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@meal-today/kysely-uni
 import { BetterAuthCredentials } from './adapters/better-auth-credentials';
 import { CryptoRecoveryCodeSecrets } from './adapters/crypto-recovery-code-secrets';
 import { AccountController } from './http/account.controller';
+import { ProfileController } from './http/profile.controller';
 import { RecoveryController } from './http/recovery.controller';
+import { KyselyProfileRepository } from './persistence/kysely-profile.repository';
 import { KyselyRecoveryCodeRepository } from './persistence/kysely-recovery-code.repository';
 
 @Module({
   imports: [KyselyUnitOfWorkModule],
-  controllers: [AccountController, RecoveryController],
+  controllers: [AccountController, ProfileController, RecoveryController],
   providers: [
     {
       provide: RecoveryCodeRepository,
       useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyRecoveryCodeRepository(uow),
       inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: ProfileRepository,
+      useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyProfileRepository(uow),
+      inject: [KyselyUnitOfWork],
+    },
+    {
+      provide: GetProfileQuery,
+      useFactory: (profiles: ProfileRepository) => new GetProfileQuery(profiles),
+      inject: [ProfileRepository],
+    },
+    {
+      provide: ChangeAvatarUseCase,
+      useFactory: (profiles: ProfileRepository) => new ChangeAvatarUseCase(profiles),
+      inject: [ProfileRepository],
     },
     { provide: RecoveryCodeSecrets, useValue: new CryptoRecoveryCodeSecrets() },
     {

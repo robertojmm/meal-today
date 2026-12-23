@@ -1,5 +1,11 @@
 const SHAPES = {
   check: <path d="m5 12 5 5 9-10" />,
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </>
+  ),
   close: <path d="M6 6l12 12M18 6 6 18" />,
   paste: (
     <>

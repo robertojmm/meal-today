@@ -11,6 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@meal-today/account-domain": "workspace:*",
     "@meal-today/account-infrastructure": "workspace:*",
     "@meal-today/auth": "workspace:*",
     "@meal-today/database": "workspace:*",

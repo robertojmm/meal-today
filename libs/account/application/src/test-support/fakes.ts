@@ -1,9 +1,10 @@
-import type { NewPassword } from '@meal-today/account-domain';
+import type { Avatar, NewPassword } from '@meal-today/account-domain';
 import { RecoveryCode } from '@meal-today/account-domain';
 import type { Nullish } from '@meal-today/custom-types';
 import { UserId } from '@meal-today/shared-kernel';
 
 import { Credentials } from '../ports/credentials';
+import { ProfileRepository } from '../ports/profile.repository';
 import { RecoveryCodeRepository } from '../ports/recovery-code.repository';
 import { RecoveryCodeSecrets } from '../ports/recovery-code-secrets';
 
@@ -58,5 +59,17 @@ export class InMemoryCredentials extends Credentials {
     this.users.set(username, userId);
 
     return userId;
+  }
+}
+
+export class InMemoryProfiles extends ProfileRepository {
+  readonly avatars = new Map<string, Avatar>();
+
+  async findAvatar(userId: UserId): Promise<Nullish<Avatar>> {
+    return this.avatars.get(userId.toPrimitives());
+  }
+
+  async saveAvatar(userId: UserId, avatar: Avatar): Promise<void> {
+    this.avatars.set(userId.toPrimitives(), avatar);
   }
 }
