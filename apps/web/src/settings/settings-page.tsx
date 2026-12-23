@@ -8,6 +8,7 @@ import { Logo } from '../components/logo';
 import { LanguagePicker } from '../i18n/language-picker';
 import { FridgeLayout } from '../meals/components/fridge-layout';
 import { InstallRow } from '../pwa/install-row';
+import { SoundPicker } from '../sound/sound-picker';
 import { ThemePicker } from '../theme/theme-picker';
 
 const ROW = 'flex w-full items-center gap-3 rounded-2xl bg-raised/70 px-4 py-3.5 text-left';
@@ -34,6 +35,7 @@ export default function SettingsPage() {
         <div className="flex flex-wrap gap-3">
           <LanguagePicker />
           <ThemePicker />
+          <SoundPicker />
         </div>
       </div>
       <footer className="mt-auto flex flex-col items-center gap-1 pt-10 text-muted text-xs">

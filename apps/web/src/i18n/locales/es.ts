@@ -194,6 +194,11 @@ export const es = {
       joined: '¡Ya sois familia!',
     },
   },
+  sound: {
+    label: 'Sonido',
+    on: 'Con sonido',
+    off: 'Sin sonido',
+  },
   theme: {
     label: 'Tema',
     system: 'Auto',

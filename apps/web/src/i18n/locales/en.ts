@@ -195,6 +195,11 @@ export const en: Translations = {
       joined: "You're family now!",
     },
   },
+  sound: {
+    label: 'Sound',
+    on: 'Sound on',
+    off: 'Sound off',
+  },
   theme: {
     label: 'Theme',
     system: 'Auto',

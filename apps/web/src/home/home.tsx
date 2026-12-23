@@ -11,6 +11,7 @@ import { today, useDay, useHistory, useIsWelcomed, useShoppingList } from '../me
 import { dayName } from '../meals/when';
 import { useProfile } from '../profile/api';
 import { Avatar } from '../profile/components/avatar';
+import { playLidSound } from '../sound/lid-sound';
 
 export function Home() {
   const { t, i18n } = useTranslation();
@@ -34,6 +35,7 @@ export function Home() {
     }
     const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setIsOpening(true);
+    playLidSound();
     setTimeout(() => navigate('/ideas'), isCalm ? 0 : OPENING_IN_MS);
   };
 
