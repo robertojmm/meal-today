@@ -1,29 +1,33 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/fredoka";
+@import "@fontsource/patrick-hand";
 
 @theme {
-  --color-surface-deep: #121317;
-  --color-surface: #1b1c22;
-  --color-raised: #24262e;
-  --color-line: #2f313a;
-  --color-ink: #f4f1ea;
-  --color-muted: #aaa69d;
-  --color-accent: #ff5a36;
-  --color-positive: #6fdba2;
-  --color-caution: #f5b84a;
-  --color-negative: #ff8a70;
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --color-surface-deep: #dcefe7;
+  --color-surface: #fffdf4;
+  --color-raised: #ffffff;
+  --color-line: #a9c6ba;
+  --color-ink: #23403a;
+  --color-muted: #4e6f68;
+  --color-faint: #6b7f7a;
+  --color-pen: #1f3a8a;
+  --color-accent: #e2483a;
+  --color-positive: #2f8f5b;
+  --color-caution: #b7791f;
+  --color-negative: #b3261e;
+  --font-sans: "Fredoka Variable", system-ui, sans-serif;
+  --font-display: "Fredoka Variable", system-ui, sans-serif;
+  --font-hand: "Patrick Hand", "Comic Sans MS", cursive;
 }
 
 html {
   background: var(--color-surface-deep);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   color: var(--color-ink);
+  background: linear-gradient(100deg, #d5ece3 0%, #e6f5ef 45%, #cfe6dc 100%) fixed;
   -webkit-tap-highlight-color: transparent;
 }
 

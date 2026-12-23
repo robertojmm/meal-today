@@ -18,7 +18,7 @@ export default defineConfig({
       workbox: {
         globPatterns: [
           '**/*.{js,css,html,svg,png,webmanifest}',
-          'assets/{inter,fraunces}-latin-*.woff2',
+          'assets/{fredoka,patrick-hand}-latin-*.woff2',
         ],
         navigateFallbackDenylist: [/^\/api(\/|$)/],
         cleanupOutdatedCaches: true,

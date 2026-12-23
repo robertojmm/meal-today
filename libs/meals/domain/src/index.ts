@@ -1,6 +1,7 @@
 export * from './entities/day.aggregate';
 export * from './entities/dish.entity';
 export * from './entities/recipe-book';
+export * from './entities/shopping-list.aggregate';
 export * from './exceptions/banned-dish.exception';
 export * from './exceptions/dish-not-found.exception';
 export * from './exceptions/duplicate-dish-name.exception';
@@ -17,3 +18,4 @@ export * from './value-objects/dish-name.value-object';
 export * from './value-objects/ingredient.value-object';
 export * from './value-objects/meal-day.value-object';
 export * from './value-objects/recipe-book-id.value-object';
+export * from './value-objects/shopping-list-id.value-object';

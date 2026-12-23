@@ -12,14 +12,16 @@ export const RECENT_DAYS = 2;
 export const FULL_WEIGHT_AFTER_DAYS = 14;
 export const MIN_WEIGHT = 0.1;
 
-export type EmptyDeckReason = 'no-dishes' | 'all-banned' | 'nothing-left';
+export type EmptyDeckReason = 'no-dishes' | 'all-banned' | 'nothing-with-craving' | 'nothing-left';
 
 /**
  * The dishes suggested today, in the order they are dealt. Each dish gets its own random number from
- * the seed, so skipping one leaves the order of the rest as it was.
+ * the seed, so skipping one leaves the order of the rest as it was. A craving keeps only the dishes
+ * with that ingredient.
  */
 export class SuggestionDeck {
   readonly dishes: readonly Dish[];
+  private readonly allowed: readonly Dish[];
 
   constructor(
     private readonly recipeBook: RecipeBook,
@@ -27,12 +29,13 @@ export class SuggestionDeck {
     private readonly history: MealHistory,
     private readonly seed: string = day.date.toPrimitives(),
   ) {
-    const allowed = recipeBook.dishes.filter(
+    this.allowed = recipeBook.dishes.filter(
       dish => day.allows(dish) && !day.meal?.dishId.isEqualTo(dish.id),
     );
-    const notRecent = allowed.filter(dish => !this.isRecent(dish));
+    const suited = this.allowed.filter(dish => day.suits(dish));
+    const notRecent = suited.filter(dish => !this.isRecent(dish));
 
-    this.dishes = this.shuffle(notRecent.length > 0 ? notRecent : allowed);
+    this.dishes = this.shuffle(notRecent.length > 0 ? notRecent : suited);
   }
 
   next(): Nullish<Dish> {
@@ -50,8 +53,11 @@ export class SuggestionDeck {
     if (this.recipeBook.dishes.length === 0) {
       return 'no-dishes';
     }
+    if (this.recipeBook.available.length === 0) {
+      return 'all-banned';
+    }
 
-    return this.recipeBook.available.length === 0 ? 'all-banned' : 'nothing-left';
+    return this.day.craving && this.allowed.length > 0 ? 'nothing-with-craving' : 'nothing-left';
   }
 
   weightOf(dish: Dish): number {

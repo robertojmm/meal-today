@@ -17,9 +17,13 @@ export interface DayPrimitives {
   skipped: string[];
   missingIngredients: string[];
   meal?: Nullish<{ dishId: string; dishName: string }>;
+  craving?: Nullish<string>;
 }
 
-/** What was decided on one day: skips, missing ingredients and the meal chosen. */
+/**
+ * What was decided on one day: skips, missing ingredients, what you feel like eating and the meal
+ * chosen.
+ */
 export class Day extends AggregateRoot<MealDay> {
   readonly skipped: readonly DishId[];
   readonly missingIngredients: readonly Ingredient[];
@@ -29,6 +33,7 @@ export class Day extends AggregateRoot<MealDay> {
     skipped: readonly DishId[] = [],
     missingIngredients: readonly Ingredient[] = [],
     readonly meal?: Nullish<ChosenMeal>,
+    readonly craving?: Nullish<Ingredient>,
   ) {
     super(date);
 
@@ -38,12 +43,13 @@ export class Day extends AggregateRoot<MealDay> {
     this.missingIngredients = uniqueIngredients(missingIngredients);
   }
 
-  static fromPrimitives({ date, skipped, missingIngredients, meal }: DayPrimitives): Day {
+  static fromPrimitives({ date, skipped, missingIngredients, meal, craving }: DayPrimitives): Day {
     return new Day(
       MealDay.fromString(date),
       skipped.map(DishId.fromString),
       missingIngredients.map(Ingredient.fromName),
       meal && { dishId: DishId.fromString(meal.dishId), dishName: meal.dishName },
+      craving ? Ingredient.fromName(craving) : undefined,
     );
   }
 
@@ -53,6 +59,11 @@ export class Day extends AggregateRoot<MealDay> {
 
   isMissing(ingredient: Ingredient): boolean {
     return this.missingIngredients.some(each => each.isSameAs(ingredient));
+  }
+
+  /** Whether the dish fits what you feel like eating: any dish does, unless there is a craving. */
+  suits(dish: Dish): boolean {
+    return !this.craving || dish.needs(this.craving);
   }
 
   /** Whether the dish can be dealt today: skips and missing ingredients both rule it out. */
@@ -86,6 +97,18 @@ export class Day extends AggregateRoot<MealDay> {
     return this.with({ missingIngredients: [] });
   }
 
+  /** Craving an ingredient means you have it, so it stops being missing. */
+  cravingFor(ingredient: Ingredient): Day {
+    return this.with({
+      craving: ingredient,
+      missingIngredients: this.missingIngredients.filter(each => !each.isSameAs(ingredient)),
+    });
+  }
+
+  withoutCraving(): Day {
+    return this.with({ craving: undefined });
+  }
+
   choosing(dish: Dish): Day {
     if (dish.isBanned) {
       throw new BannedDishException(dish.name.value);
@@ -109,6 +132,7 @@ export class Day extends AggregateRoot<MealDay> {
       ...(this.meal && {
         meal: { dishId: this.meal.dishId.toPrimitives(), dishName: this.meal.dishName },
       }),
+      ...(this.craving && { craving: this.craving.toPrimitives() }),
     };
   }
 
@@ -116,12 +140,14 @@ export class Day extends AggregateRoot<MealDay> {
     skipped?: readonly DishId[];
     missingIngredients?: readonly Ingredient[];
     meal?: Nullish<ChosenMeal>;
+    craving?: Nullish<Ingredient>;
   }): Day {
     return new Day(
       this.date,
       changes.skipped ?? this.skipped,
       changes.missingIngredients ?? this.missingIngredients,
       'meal' in changes ? changes.meal : this.meal,
+      'craving' in changes ? changes.craving : this.craving,
     );
   }
 }

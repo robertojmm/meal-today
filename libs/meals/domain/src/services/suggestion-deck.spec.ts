@@ -85,6 +85,26 @@ describe('SuggestionDeck', () => {
     assert.equal(deckOf([omelette.banned(new Date())]).emptyReason, 'all-banned');
     assert.equal(deckOf([omelette], today().skipping(omelette.id)).emptyReason, 'nothing-left');
     assert.equal(deckOf([]).next(), undefined);
+
+    const cravingCheese = today().cravingFor(Ingredient.fromName('queso'));
+
+    assert.equal(deckOf([omelette], cravingCheese).emptyReason, 'nothing-with-craving');
+    assert.equal(
+      deckOf([omelette], cravingCheese.skipping(omelette.id)).emptyReason,
+      'nothing-left',
+    );
+  });
+
+  test('deals only the dishes with the ingredient you crave, recent ones last of all', () => {
+    const omeletteWithRice = Dish.create('Tortilla con arroz', ['huevo', 'arroz']);
+    const day = today().cravingFor(Ingredient.fromName('Huevos'));
+
+    assert.deepEqual(names(deckOf([omelette, rice, salad], day)), ['Tortilla']);
+    assert.deepEqual(
+      names(deckOf([omelette, omeletteWithRice, rice], day, [ateDaysAgo(1, omelette)])),
+      ['Tortilla con arroz'],
+    );
+    assert.deepEqual(names(deckOf([omelette, rice], day, [ateDaysAgo(1, omelette)])), ['Tortilla']);
   });
 
   test('deals another order on another day', () => {

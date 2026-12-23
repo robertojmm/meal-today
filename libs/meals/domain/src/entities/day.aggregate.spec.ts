@@ -56,6 +56,17 @@ describe('Day', () => {
     assert.throws(() => today().choosing(omelette.banned(new Date())), BannedDishException);
   });
 
+  test('craves an ingredient, which stops it being missing', () => {
+    const eggs = Ingredient.fromName('huevos');
+    const day = today().missing(eggs).cravingFor(Ingredient.fromName('Huevo'));
+
+    assert.ok(day.suits(omelette));
+    assert.equal(day.suits(salad), false);
+    assert.equal(day.isMissing(eggs), false);
+    assert.ok(day.withoutCraving().suits(salad));
+    assert.ok(today().suits(salad));
+  });
+
   test('goes to primitives and back', () => {
     const day = today().skipping(salad.id).missing(Ingredient.fromName('Leche')).choosing(omelette);
     const primitives = day.toPrimitives();
@@ -68,5 +79,10 @@ describe('Day', () => {
     });
     assert.deepEqual(Day.fromPrimitives(primitives).toPrimitives(), primitives);
     assert.equal('meal' in today().toPrimitives(), false);
+
+    const craving = today().cravingFor(Ingredient.fromName('Queso')).toPrimitives();
+
+    assert.equal(craving.craving, 'Queso');
+    assert.deepEqual(Day.fromPrimitives(craving).toPrimitives(), craving);
   });
 });

@@ -15,7 +15,7 @@ import { useCreateRecoveryCode, useRecoveryCodeStatus } from './api';
 import { RecoveryCodePanel } from './components/recovery-code-panel';
 
 const DANGER_BUTTON =
-  'inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-negative px-5 font-semibold text-sm text-surface-deep hover:brightness-110 disabled:cursor-default disabled:opacity-60';
+  'inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-negative px-5 font-semibold text-sm text-raised hover:brightness-110 disabled:cursor-default disabled:opacity-60';
 const ALERT =
   'rounded-[14px] border border-negative/35 bg-negative/8 px-4 py-3 text-sm leading-snug';
 const DONE =
