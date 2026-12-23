@@ -1,8 +1,9 @@
+import { type MouseEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 
 import { nameOf, useSession } from '../auth/auth-client';
-import { Cloche } from '../components/cloche';
+import { Cloche, OPENING_IN_MS } from '../components/cloche';
 import { Icon } from '../components/icon';
 import { FridgeLayout } from '../meals/components/fridge-layout';
 import { Note } from '../meals/components/note';
@@ -19,6 +20,22 @@ export function Home() {
   const toBuy = useShoppingList().toBuy.length;
   const isWelcomed = useIsWelcomed();
   const session = useSession();
+  const navigate = useNavigate();
+  const [isOpening, setIsOpening] = useState(false);
+
+  // The lid comes off first, and then the ideas: unless motion is better kept to a minimum.
+  const lift = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    if (isOpening) {
+      return;
+    }
+    const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setIsOpening(true);
+    setTimeout(() => navigate('/ideas'), isCalm ? 0 : OPENING_IN_MS);
+  };
 
   // The very first time, dishes to pick from; signed in, they come from the account instead.
   if (!isWelcomed && !session.isPending && !session.data) {
@@ -60,9 +77,13 @@ export function Home() {
           <>
             <Link
               to="/ideas"
+              onClick={lift}
               className="group flex flex-col items-center gap-3.5 rounded-[24px] px-4 pt-2 pb-3 text-center"
             >
-              <Cloche className="w-[270px] transition-transform active:translate-y-1" />
+              <Cloche
+                isOpen={isOpening}
+                className="w-[270px] transition-transform active:translate-y-1"
+              />
               <h1 className="font-bold text-[30px] leading-[1.05]">{t('home.question')}</h1>
             </Link>
             <p className="font-medium text-[15px] text-muted">{t('home.tapForIdeas')}</p>
