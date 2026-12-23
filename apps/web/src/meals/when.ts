@@ -15,11 +15,14 @@ export function lastEaten(t: TFunction, history: MealHistory, id: DishId, date: 
 
 export function dayName(language: string, date: MealDay): string {
   const [year, month, day] = date.toPrimitives().split('-').map(Number);
-  const name = new Intl.DateTimeFormat(language, {
+  // Weekday, then day, in every language: with only these two, Intl gives «24 Thursday» in English.
+  const parts = new Intl.DateTimeFormat(language, {
     weekday: 'long',
     day: 'numeric',
     timeZone: 'UTC',
-  }).format(Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1));
+  }).formatToParts(Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1));
+  const part = (type: string) => parts.find(each => each.type === type)?.value ?? '';
+  const name = `${part('weekday')} ${part('day')}`;
 
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
