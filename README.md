@@ -82,6 +82,8 @@
 ## Privacy and security
 
 - Without an account, nothing leaves the device.
+- The only cookie is the session one, and there are no analytics, fonts or anything else from third parties, so there is no cookie banner to show. The [About and privacy](apps/web/src/about/about-page.tsx) page says who is behind the app, what is kept and why, who processes it and for how long.
+- Anyone can [download everything kept about them](apps/web/src/account/my-data.ts) as JSON from their account: the right of access and to portability.
 - Signing out pushes what is waiting first, warns if something could not be sent, and then empties the device for whoever uses it next.
 - A family link is a random UUID that lasts seven days, and making a new one ends the old one. Whoever opens it sees who is in the family before deciding to join.
 - Within a family, only the name and the face of each member are shown. What someone never wants suggested stays theirs alone, and leaves with them.
@@ -98,7 +100,7 @@
 - **A catalogue to start**: tick the dishes you usually make, or type your own, a name and a few ingredients as chips.
 - **History**: what was eaten each day.
 - **Shopping list** that outlives the days: write anything down, tick it off, clear what was bought.
-- **Accounts** that sync across devices, with a drawn face to choose, a recovery code, password change and deletion.
+- **Accounts** that sync across devices, with a drawn face to choose, a recovery code, password change, a download of all your data and deletion.
 - **Families**: share a link with whoever you live with and you share the recipes, what you eat each day and the shopping list. Leaving asks whether to take a copy.
 - **Installable** on phones and computers, it opens without a connection, in light and dark, and comes in Spanish and English.
 
