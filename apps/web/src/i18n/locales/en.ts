@@ -7,6 +7,9 @@ export const en: Translations = {
     en: 'English',
   },
   home: {
+    clickForIdeas: 'Click and I’ll lift the lid, or press',
+    wholeList: 'See the whole list',
+    week: 'This week',
     title: 'Meal today',
     question: 'What shall we eat today?',
     tapForIdeas: 'Tap and I’ll lift the lid',
@@ -33,6 +36,9 @@ export const en: Translations = {
     daysAgo_other: '{{count}} days ago',
   },
   ideas: {
+    missingTitle: 'Today I have no…',
+    missingGoesToList: 'It is on the shopping list already. Tap it if you have it after all.',
+    keys: { choose: 'make it', another: 'another', undo: 'undo', close: 'close' },
     title: 'Ideas for today',
     left_one: '{{count}} idea left',
     left_other: '{{count}} ideas left',
@@ -84,6 +90,13 @@ export const en: Translations = {
     quick: 'Quick and fresh',
   },
   shopping: {
+    sharedTitle: 'Shared with your family',
+    sharedWhat: 'What you tick off here is ticked off for {{names}} too.',
+    takeTitle: 'Take it with you',
+    copy: 'Copy as text',
+    copied: 'Copied',
+    print: 'Print',
+    samePhone: 'Or open the app on your phone: it is the same list.',
     title: 'Shopping list',
     empty: 'Nothing is missing.',
     add: 'Write something down',
@@ -92,6 +105,13 @@ export const en: Translations = {
     clearBought: 'Remove the ticked ones',
   },
   recipes: {
+    search: 'Search a dish or an ingredient',
+    noneFound: 'No recipe matches.',
+    openHint: 'Click a recipe to see it here.',
+    ingredients: 'Ingredients',
+    edit: 'Edit',
+    forToday: 'For today',
+    doubleClick: 'Double-click a note to edit it.',
     title: 'Your recipes',
     count_one: '{{count}} on the door',
     count_other: '{{count}} on the door',
@@ -206,6 +226,10 @@ export const en: Translations = {
     system: 'Auto',
     light: 'Light',
     dark: 'Dark',
+  },
+  keys: {
+    space: 'Space',
+    enter: 'Enter',
   },
   common: {
     cancel: 'Cancel',

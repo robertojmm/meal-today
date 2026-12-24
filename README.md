@@ -102,6 +102,7 @@
 - **Shopping list** that outlives the days: write anything down, tick it off, clear what was bought.
 - **Accounts** that sync across devices, with a drawn face to choose, a recovery code, password change, a download of all your data and deletion.
 - **Families**: share a link with whoever you live with and you share the recipes, what you eat each day and the shopping list. Leaving asks whether to take a copy.
+- **On a computer, the whole door**: the sections at the side, the shopping list beside the cloche, the week at a glance, cravings and missing ingredients in sight beside the idea, recipes filtered, searched and opened beside the others, the list in two columns to copy or print, and keyboard shortcuts (Space, Enter, →, Ctrl+Z, Esc).
 - **Installable** on phones and computers, it opens without a connection, in light and dark, and comes in Spanish and English.
 
 ## Stack

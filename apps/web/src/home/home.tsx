@@ -1,43 +1,61 @@
-import { type MouseEvent, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router';
 
-import { nameOf, useSession } from '../auth/auth-client';
+import type { MealDay, MealHistory } from '@meal-today/meals-domain';
+
+import { useSession } from '../auth/auth-client';
 import { Cloche, OPENING_IN_MS } from '../components/cloche';
 import { Icon } from '../components/icon';
 import { FridgeLayout } from '../meals/components/fridge-layout';
+import { Me } from '../meals/components/me';
 import { Note } from '../meals/components/note';
+import { isTyping } from '../meals/keys';
 import { today, useDay, useHistory, useIsWelcomed, useShoppingList } from '../meals/meals';
-import { dayName } from '../meals/when';
-import { useProfile } from '../profile/api';
-import { Avatar } from '../profile/components/avatar';
+import { dayName, weekOf } from '../meals/when';
+import { ShoppingItems } from '../shopping/components/shopping-items';
 import { playLidSound } from '../sound/lid-sound';
 
 export function Home() {
   const { t, i18n } = useTranslation();
   const date = today();
   const day = useDay(date);
-  const lastMeal = useHistory().days.find(each => each.date.isBefore(date));
-  const toBuy = useShoppingList().toBuy.length;
+  const history = useHistory();
+  const lastMeal = history.days.find(each => each.date.isBefore(date));
+  const list = useShoppingList();
+  const toBuy = list.toBuy.length;
   const isWelcomed = useIsWelcomed();
   const session = useSession();
   const navigate = useNavigate();
   const [isOpening, setIsOpening] = useState(false);
+  const isOpeningNow = useRef(false);
 
   // The lid comes off first, and then the ideas: unless motion is better kept to a minimum.
-  const lift = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+  const lift = () => {
+    if (isOpeningNow.current) {
       return;
     }
-    event.preventDefault();
-    if (isOpening) {
-      return;
-    }
+    isOpeningNow.current = true;
     const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setIsOpening(true);
     playLidSound();
     setTimeout(() => navigate('/ideas'), isCalm ? 0 : OPENING_IN_MS);
   };
+  const liftRef = useRef(lift);
+  liftRef.current = lift;
+
+  // On a computer, the space bar lifts it too.
+  useEffect(() => {
+    const press = (event: KeyboardEvent) => {
+      if (event.key === ' ' && !isTyping(event) && !event.repeat) {
+        event.preventDefault();
+        liftRef.current();
+      }
+    };
+    window.addEventListener('keydown', press);
+
+    return () => window.removeEventListener('keydown', press);
+  }, []);
 
   // The very first time, dishes to pick from; signed in, they come from the account instead.
   if (!isWelcomed && !session.isPending && !session.data) {
@@ -45,55 +63,103 @@ export function Home() {
   }
 
   return (
-    <FridgeLayout>
+    <FridgeLayout isWide>
       <title>{t('home.title')}</title>
       <header className="flex items-center justify-between">
         <div className="flex flex-col gap-1.5">
-          <span className="font-semibold text-[15px] text-muted">
+          <span className="font-semibold text-[15px] text-muted lg:font-bold lg:text-[32px] lg:text-ink">
             {dayName(i18n.language, date)}
           </span>
-          {session.data && <Me user={session.data.user} />}
+          {session.data && <Me user={session.data.user} className="-ml-1 self-start lg:hidden" />}
         </div>
         <Link
           to="/settings"
           aria-label={t('settings.title')}
-          className="inline-flex size-11 items-center justify-center rounded-[12px] bg-raised/65 hover:bg-raised"
+          className="inline-flex size-11 items-center justify-center rounded-[12px] bg-raised/65 hover:bg-raised lg:hidden"
         >
           <Icon name="settings" />
         </Link>
       </header>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-8">
-        {day.meal ? (
-          <Note paper="yellow" pin="blue" tilt="rotate-[1.5deg]" className="w-full font-hand">
-            <p className="text-[#7a6a1e] text-xl">{t('home.todayIs')}</p>
-            <h1 className="mt-1 text-[42px] text-pen leading-none">{day.meal.dishName}</h1>
-            <Link
-              to="/ideas"
-              className="mt-3 inline-block font-sans font-semibold text-sm underline underline-offset-4"
+      <div className="flex flex-1 flex-col gap-6 lg:flex-none lg:flex-row lg:items-start lg:gap-12">
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-8 lg:flex-[3] lg:py-6">
+          {day.meal ? (
+            <Note
+              paper="yellow"
+              pin="blue"
+              tilt="rotate-[1.5deg]"
+              className="w-full font-hand lg:mt-10 lg:max-w-xl lg:px-9 lg:pt-10 lg:pb-7"
             >
-              {t('home.changeIdea')}
-            </Link>
-          </Note>
-        ) : (
-          <>
-            <Link
-              to="/ideas"
-              onClick={lift}
-              className="group flex flex-col items-center gap-3.5 rounded-[24px] px-4 pt-2 pb-3 text-center"
-            >
-              <Cloche
-                isOpen={isOpening}
-                className="w-[270px] transition-transform active:translate-y-1"
-              />
-              <h1 className="font-bold text-[30px] leading-[1.05]">{t('home.question')}</h1>
-            </Link>
-            <p className="font-medium text-[15px] text-muted">{t('home.tapForIdeas')}</p>
-          </>
-        )}
+              <p className="text-[#7a6a1e] text-xl lg:text-2xl">{t('home.todayIs')}</p>
+              <h1 className="mt-1 text-[42px] text-pen leading-none lg:text-[64px]">
+                {day.meal.dishName}
+              </h1>
+              <Link
+                to="/ideas"
+                className="mt-3 inline-block font-sans font-semibold text-sm underline underline-offset-4"
+              >
+                {t('home.changeIdea')}
+              </Link>
+            </Note>
+          ) : (
+            <>
+              <Link
+                to="/ideas"
+                onClick={event => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+                    return;
+                  }
+                  event.preventDefault();
+                  lift();
+                }}
+                className="group flex flex-col items-center gap-3.5 rounded-[24px] px-4 pt-2 pb-3 text-center"
+              >
+                <Cloche
+                  isOpen={isOpening}
+                  className="w-[270px] transition-transform active:translate-y-1 lg:w-[380px]"
+                />
+                <h1 className="font-bold text-[30px] leading-[1.05] lg:text-[44px]">
+                  {t('home.question')}
+                </h1>
+              </Link>
+              <p className="font-medium text-[15px] text-muted lg:text-lg">
+                <span className="lg:hidden">{t('home.tapForIdeas')}</span>
+                <span className="hidden lg:inline">
+                  {t('home.clickForIdeas')}{' '}
+                  <kbd className="rounded-md border-[1.5px] border-line bg-raised px-2 font-sans">
+                    {t('keys.space')}
+                  </kbd>
+                </span>
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* On a computer the list is always in sight, ready to tick off. */}
+        <Note
+          paper="yellow"
+          pin="green"
+          tilt="rotate-[1.2deg]"
+          className="mt-12 hidden max-w-md flex-[2] px-7 pt-9 pb-5 lg:block"
+        >
+          <h2 className="font-hand text-[30px] text-negative">{t('shopping.title')}</h2>
+          {list.items.length === 0 ? (
+            <p className="font-hand text-[22px] text-faint">{t('shopping.empty')}</p>
+          ) : (
+            <ShoppingItems list={list} date={date} canRemove={false} />
+          )}
+          <Link
+            to="/shopping"
+            className="mt-2 inline-flex min-h-11 items-center font-semibold text-sm underline underline-offset-4"
+          >
+            {t('home.wholeList')}
+          </Link>
+        </Note>
       </div>
 
-      <div className="grid grid-cols-2 gap-3.5">
+      <Week date={date} history={history} todayMeal={day.meal?.dishName} />
+
+      <div className="grid grid-cols-2 gap-3.5 lg:hidden">
         <Link to="/history" className="block">
           <Note pin="blue" tilt="-rotate-2" className="h-full px-3.5 pt-5 pb-3 font-hand">
             <p className="text-[17px] text-faint">{t('home.lastMeal')}</p>
@@ -120,20 +186,53 @@ export function Home() {
   );
 }
 
-/** Who is using the app: their face and name, which lead to their account. */
-function Me({ user }: { user: Parameters<typeof nameOf>[0] & { id: string } }) {
-  const { t } = useTranslation();
-  const profile = useProfile(user.id);
-  const name = nameOf(user);
+const TILTS = ['-rotate-1', 'rotate-[0.8deg]', '-rotate-[0.6deg]', 'rotate-0', 'rotate-1'];
+
+/** What was eaten this week, day by day, on a computer: today with a ring around it. */
+function Week({
+  date,
+  history,
+  todayMeal,
+}: {
+  date: MealDay;
+  history: MealHistory;
+  todayMeal?: string;
+}) {
+  const { t, i18n } = useTranslation();
 
   return (
-    <Link
-      to="/account"
-      aria-label={t('account.title')}
-      className="-ml-1 flex items-center gap-2 self-start rounded-full py-1 pr-3 pl-1 hover:bg-raised/65"
-    >
-      <Avatar avatar={profile.data?.avatar} name={name} className="size-9 text-base" />
-      <span className="font-bold text-[17px]">{name}</span>
-    </Link>
+    <section aria-labelledby="week-title" className="mt-6 hidden flex-col gap-4 lg:flex">
+      <h2 id="week-title" className="font-semibold text-muted text-sm uppercase tracking-wide">
+        {t('home.week')}
+      </h2>
+      <ol className="grid grid-cols-7 gap-4">
+        {weekOf(date).map((each, index) => {
+          const isToday = each.isEqualTo(date);
+          const isLater = date.isBefore(each);
+          const meal = isToday
+            ? todayMeal
+            : history.days.find(day => day.date.isEqualTo(each))?.meal?.dishName;
+
+          return (
+            <li
+              key={each.toPrimitives()}
+              aria-current={isToday ? 'date' : undefined}
+              className={`min-h-20 px-3.5 pt-3 pb-3.5 shadow-[0_4px_10px_rgba(35,64,58,0.14)] ${TILTS[index % TILTS.length]} ${
+                isToday
+                  ? 'bg-raised outline-[2.5px] outline-accent outline-offset-[3px] outline-dashed'
+                  : isLater
+                    ? 'bg-surface/45 shadow-none'
+                    : 'bg-surface'
+              }`}
+            >
+              <p className="font-semibold text-[13px] text-muted">{dayName(i18n.language, each)}</p>
+              <p className="mt-1 font-hand text-[20px] text-pen leading-tight">
+                {meal ?? (isToday ? '¿…?' : '')}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

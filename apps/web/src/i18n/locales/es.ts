@@ -5,6 +5,9 @@ export const es = {
     en: 'English',
   },
   home: {
+    clickForIdeas: 'Haz clic y levanto la tapa, o pulsa',
+    wholeList: 'Ver la lista entera',
+    week: 'Esta semana',
     title: 'Meal today',
     question: '¿Qué comemos hoy?',
     tapForIdeas: 'Toca y levanto la campana',
@@ -31,6 +34,9 @@ export const es = {
     daysAgo_other: 'Hace {{count}} días',
   },
   ideas: {
+    missingTitle: 'Hoy no tengo',
+    missingGoesToList: 'Ya está en la lista de la compra. Púlsalo si al final lo tienes.',
+    keys: { choose: 'la hago', another: 'otra', undo: 'deshacer', close: 'cerrar' },
     title: 'Ideas para hoy',
     left_one: 'Queda {{count}} idea',
     left_other: 'Quedan {{count}} ideas',
@@ -82,6 +88,13 @@ export const es = {
     quick: 'Rápidas y frescas',
   },
   shopping: {
+    sharedTitle: 'Compartida con tu familia',
+    sharedWhat: 'Lo que taches aquí también se tacha para {{names}}.',
+    takeTitle: 'Llévatela',
+    copy: 'Copiar como texto',
+    copied: 'Copiada',
+    print: 'Imprimir',
+    samePhone: 'O abre la app en el móvil: es la misma lista.',
     title: 'Para la compra',
     empty: 'No falta nada.',
     add: 'Apuntar algo',
@@ -90,6 +103,13 @@ export const es = {
     clearBought: 'Quitar lo tachado',
   },
   recipes: {
+    search: 'Buscar un plato o un ingrediente',
+    noneFound: 'Ninguna receta coincide.',
+    openHint: 'Haz clic en una receta para verla aquí.',
+    ingredients: 'Ingredientes',
+    edit: 'Editar',
+    forToday: 'Para hoy',
+    doubleClick: 'Doble clic en una nota para editarla.',
     title: 'Tus recetas',
     count_one: '{{count}} en la puerta',
     count_other: '{{count}} en la puerta',
@@ -205,6 +225,10 @@ export const es = {
     system: 'Auto',
     light: 'Claro',
     dark: 'Oscuro',
+  },
+  keys: {
+    space: 'Espacio',
+    enter: 'Intro',
   },
   common: {
     cancel: 'Cancelar',

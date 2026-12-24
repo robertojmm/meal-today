@@ -26,3 +26,12 @@ export function dayName(language: string, date: MealDay): string {
 
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
+
+/** The week a day is in, from Monday to Sunday. */
+export function weekOf(date: MealDay): MealDay[] {
+  const [year, month, day] = date.toPrimitives().split('-').map(Number);
+  const weekday = new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1)).getUTCDay();
+  const monday = date.plusDays(-((weekday + 6) % 7));
+
+  return Array.from({ length: 7 }, (_, index) => monday.plusDays(index));
+}

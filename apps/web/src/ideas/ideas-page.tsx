@@ -1,14 +1,15 @@
-import { type PointerEvent, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 
-import { type Dish, SuggestionDeck } from '@meal-today/meals-domain';
+import { type Dish, type DishGroupKey, SuggestionDeck } from '@meal-today/meals-domain';
 
 import { LINK_BUTTON, MAIN_BUTTON, OTHER_BUTTON } from '../components/button-styles';
 import { Icon } from '../components/icon';
 import { FridgeLayout } from '../meals/components/fridge-layout';
 import { Magnet } from '../meals/components/magnet';
 import { Note } from '../meals/components/note';
+import { isTyping } from '../meals/keys';
 import {
   banDish,
   chooseDish,
@@ -27,11 +28,23 @@ import {
 } from '../meals/meal-actions';
 import { today, useDay, useHistory, useRecipeBook } from '../meals/meals';
 import { lastEaten } from '../meals/when';
-import { CravingDialog } from './craving-dialog';
+import { CravingDialog, CravingPicker } from './craving-dialog';
 
 /** How far the note has to be dragged to count as an answer. */
 const SWIPE_IN_PX = 90;
 const INTROS = ['ideas.intro1', 'ideas.intro2', 'ideas.intro3', 'ideas.intro4'] as const;
+const PANEL = 'flex flex-col gap-3 rounded-[22px] bg-raised/70 p-5';
+const ON_CHIP =
+  'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] bg-ink px-2.5 font-semibold text-raised text-sm';
+
+/** A shortcut, shown on a computer only. */
+function Key({ children }: { children: string }) {
+  return (
+    <kbd className="hidden rounded-md border-[1.5px] border-current/40 px-1.5 font-sans font-semibold text-[13px] lg:inline">
+      {children}
+    </kbd>
+  );
+}
 
 export default function IdeasPage() {
   const { t } = useTranslation();
@@ -82,9 +95,53 @@ export default function IdeasPage() {
   }
 
   const intro = t(INTROS[undos.length % INTROS.length] ?? 'ideas.intro1');
+  const another = () => dish && act(() => skipDish(date, dish.id));
+  const craving = {
+    ingredients: book.available
+      .flatMap(each => each.ingredients)
+      .filter(ingredient => !day.isMissing(ingredient)),
+    groups: [
+      ...new Set(
+        book.dishes
+          .filter(each => day.allows(each))
+          .flatMap(each => (each.group ? [each.group.key] : [])),
+      ),
+    ],
+    selectedGroup: day.cravingGroup?.key,
+  };
+  const pickCraving = (name: string) => act(() => craveIngredient(date, name));
+  const pickGroup = (group: DishGroupKey | undefined) =>
+    act(() => (group ? craveGroup(date, group) : stopCravingGroup(date)));
+
+  // On a computer: Enter keeps it, the right arrow asks for another, Ctrl+Z undoes, Esc leaves.
+  const keys = useRef({ choose: () => {}, another, undo, leave: () => navigate('/') });
+  keys.current = { choose: () => dish && choose(dish), another, undo, leave: () => navigate('/') };
+  useEffect(() => {
+    const press = (event: KeyboardEvent) => {
+      const isUndo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z';
+
+      if (isTyping(event) || ((event.ctrlKey || event.metaKey) && !isUndo)) {
+        return;
+      }
+      const action = isUndo
+        ? keys.current.undo
+        : {
+            Enter: keys.current.choose,
+            ArrowRight: keys.current.another,
+            Escape: keys.current.leave,
+          }[event.key];
+      if (action && !event.repeat) {
+        event.preventDefault();
+        action();
+      }
+    };
+    window.addEventListener('keydown', press);
+
+    return () => window.removeEventListener('keydown', press);
+  }, []);
 
   return (
-    <FridgeLayout hasNavigation={false}>
+    <FridgeLayout hasNavigation={false} isWide>
       <title>{t('ideas.title')}</title>
       <header className="flex items-center justify-between">
         <Link
@@ -108,145 +165,236 @@ export default function IdeasPage() {
         </button>
       </header>
 
-      <div aria-live="polite" className="mt-3 flex min-h-10 flex-wrap items-center gap-1.5">
-        {day.hasCraving || day.missingIngredients.length > 0 ? (
-          <>
-            <span className="font-semibold text-[13px] text-muted">{t('ideas.refining')}</span>
-            {day.cravingGroup && (
-              <button
-                type="button"
-                onClick={() => act(() => stopCravingGroup(date))}
-                aria-label={t('ideas.removeKind', { name: t(`groups.${day.cravingGroup.key}`) })}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] bg-ink px-2.5 font-semibold text-raised text-sm"
-              >
-                {t(`groups.${day.cravingGroup.key}`)}
-                <Icon name="close" className="size-3.5" />
-              </button>
-            )}
-            {day.craving && (
-              <button
-                type="button"
-                onClick={() => act(() => stopCraving(date))}
-                aria-label={t('ideas.removeCraving', { name: day.craving.name })}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] bg-ink px-2.5 font-semibold text-raised text-sm"
-              >
-                {t('ideas.with', { name: day.craving.name })}
-                <Icon name="close" className="size-3.5" />
-              </button>
-            )}
-            {day.missingIngredients.map(ingredient => (
-              <button
-                key={ingredient.key}
-                type="button"
-                onClick={() => act(() => haveIngredient(date, ingredient.name))}
-                aria-label={t('ideas.haveIt', { name: ingredient.name })}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] bg-raised/60 px-2.5 font-semibold text-faint text-sm shadow-[inset_0_0_0_1.5px_var(--color-line)]"
-              >
-                <s>{ingredient.name}</s>
-                <Icon name="close" className="size-3.5" />
-              </button>
-            ))}
-          </>
-        ) : (
-          <span className="font-medium text-muted text-sm">{t('ideas.tapMagnet')}</span>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col justify-center py-4">
-        <div {...drag.handlers} style={drag.style} className="touch-pan-y select-none">
-          <Note tilt={undos.length % 2 ? 'rotate-1' : '-rotate-[1.2deg]'} className="font-hand">
-            {dish ? (
+      <div className="flex flex-1 flex-col lg:flex-row lg:items-start lg:gap-10">
+        <div className="flex flex-1 flex-col lg:max-w-2xl lg:flex-[3] lg:pt-8">
+          <div
+            aria-live="polite"
+            className="mt-3 flex min-h-10 flex-wrap items-center gap-1.5 lg:hidden"
+          >
+            {day.hasCraving || day.missingIngredients.length > 0 ? (
               <>
-                <p className="text-[19px] text-faint">{intro}</p>
-                <h1 className="mt-1.5 text-[42px] text-pen leading-none">{dish.name.value}</h1>
-                <p className="mt-2 text-[19px] text-muted">
-                  {lastEaten(t, history, dish.id, date)}
-                </p>
-                <ul
-                  aria-label={t('ideas.ingredients')}
-                  className="mt-3.5 flex flex-wrap gap-2 font-sans"
-                >
-                  {dish.ingredients.map(ingredient => (
-                    <li key={ingredient.key}>
-                      <Magnet
-                        name={ingredient.name}
-                        disabled={isBusy}
-                        aria-label={t('ideas.dontHave', { name: ingredient.name })}
-                        onClick={() => act(() => missIngredient(date, ingredient.name))}
-                      />
-                    </li>
-                  ))}
-                </ul>
+                <span className="font-semibold text-[13px] text-muted">{t('ideas.refining')}</span>
+                {day.cravingGroup && (
+                  <button
+                    type="button"
+                    onClick={() => act(() => stopCravingGroup(date))}
+                    aria-label={t('ideas.removeKind', {
+                      name: t(`groups.${day.cravingGroup.key}`),
+                    })}
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] bg-ink px-2.5 font-semibold text-raised text-sm"
+                  >
+                    {t(`groups.${day.cravingGroup.key}`)}
+                    <Icon name="close" className="size-3.5" />
+                  </button>
+                )}
+                {day.craving && (
+                  <button
+                    type="button"
+                    onClick={() => act(() => stopCraving(date))}
+                    aria-label={t('ideas.removeCraving', { name: day.craving.name })}
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] bg-ink px-2.5 font-semibold text-raised text-sm"
+                  >
+                    {t('ideas.with', { name: day.craving.name })}
+                    <Icon name="close" className="size-3.5" />
+                  </button>
+                )}
+                {day.missingIngredients.map(ingredient => (
+                  <button
+                    key={ingredient.key}
+                    type="button"
+                    onClick={() => act(() => haveIngredient(date, ingredient.name))}
+                    aria-label={t('ideas.haveIt', { name: ingredient.name })}
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] bg-raised/60 px-2.5 font-semibold text-faint text-sm shadow-[inset_0_0_0_1.5px_var(--color-line)]"
+                  >
+                    <s>{ingredient.name}</s>
+                    <Icon name="close" className="size-3.5" />
+                  </button>
+                ))}
               </>
             ) : (
-              <EmptyDeck
-                reason={deck.emptyReason}
-                craving={day.craving?.name}
-                kind={day.cravingGroup && t(`groups.${day.cravingGroup.key}`)}
-                onStopCraving={() => act(() => stopCravings(date))}
-                onStartAgain={() => act(() => forgetSkips(date))}
-              />
+              <span className="font-medium text-muted text-sm">{t('ideas.tapMagnet')}</span>
             )}
-          </Note>
-        </div>
-      </div>
+          </div>
 
-      <div className="flex flex-col gap-2">
-        <div className="grid grid-cols-[1.3fr_1fr] gap-2">
-          <button
-            type="button"
-            disabled={!dish || isBusy}
-            onClick={() => dish && choose(dish)}
-            className={MAIN_BUTTON}
-          >
-            {t('ideas.choose')}
-          </button>
-          <button
-            type="button"
-            disabled={!dish || isBusy}
-            onClick={() => dish && act(() => skipDish(date, dish.id))}
-            className={OTHER_BUTTON}
-          >
-            {t('ideas.another')}
-          </button>
+          <div className="flex flex-1 flex-col justify-center py-4">
+            <div {...drag.handlers} style={drag.style} className="touch-pan-y select-none">
+              <Note
+                tilt={undos.length % 2 ? 'rotate-1' : '-rotate-[1.2deg]'}
+                className="font-hand lg:px-9 lg:pt-10 lg:pb-8"
+              >
+                {dish ? (
+                  <>
+                    <p className="text-[19px] text-faint lg:text-2xl">{intro}</p>
+                    <h1 className="mt-1.5 text-[42px] text-pen leading-none lg:text-[60px]">
+                      {dish.name.value}
+                    </h1>
+                    <p className="mt-2 text-[19px] text-muted">
+                      {lastEaten(t, history, dish.id, date)}
+                    </p>
+                    <ul
+                      aria-label={t('ideas.ingredients')}
+                      className="mt-3.5 flex flex-wrap gap-2 font-sans"
+                    >
+                      {dish.ingredients.map(ingredient => (
+                        <li key={ingredient.key}>
+                          <Magnet
+                            name={ingredient.name}
+                            disabled={isBusy}
+                            aria-label={t('ideas.dontHave', { name: ingredient.name })}
+                            onClick={() => act(() => missIngredient(date, ingredient.name))}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <EmptyDeck
+                    reason={deck.emptyReason}
+                    craving={day.craving?.name}
+                    kind={day.cravingGroup && t(`groups.${day.cravingGroup.key}`)}
+                    onStopCraving={() => act(() => stopCravings(date))}
+                    onStartAgain={() => act(() => forgetSkips(date))}
+                  />
+                )}
+              </Note>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-[1.3fr_1fr] gap-2">
+              <button
+                type="button"
+                disabled={!dish || isBusy}
+                onClick={() => dish && choose(dish)}
+                className={MAIN_BUTTON}
+              >
+                {t('ideas.choose')}
+                <Key>{t('keys.enter')}</Key>
+              </button>
+              <button
+                type="button"
+                disabled={!dish || isBusy}
+                onClick={another}
+                className={OTHER_BUTTON}
+              >
+                {t('ideas.another')}
+                <Key>→</Key>
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCravingOpen(true)}
+              className="h-12 cursor-pointer rounded-[14px] border-2 border-ink border-dashed bg-raised/55 font-semibold text-base hover:bg-raised lg:hidden"
+            >
+              {t('ideas.craving')}
+            </button>
+            <button
+              type="button"
+              disabled={!dish || isBusy}
+              onClick={() => dish && act(() => banDish(dish.id), dish)}
+              className={`${LINK_BUTTON} self-center text-negative`}
+            >
+              {t('ideas.ban')}
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsCravingOpen(true)}
-          className="h-12 cursor-pointer rounded-[14px] border-2 border-ink border-dashed bg-raised/55 font-semibold text-base hover:bg-raised"
-        >
-          {t('ideas.craving')}
-        </button>
-        <button
-          type="button"
-          disabled={!dish || isBusy}
-          onClick={() => dish && act(() => banDish(dish.id), dish)}
-          className={`${LINK_BUTTON} self-center text-negative`}
-        >
-          {t('ideas.ban')}
-        </button>
+
+        <aside className="mt-8 hidden flex-col gap-4 lg:flex lg:max-w-sm lg:flex-[2]">
+          <section aria-labelledby="craving-panel" className={PANEL}>
+            <h2 id="craving-panel" className="font-bold text-lg">
+              {t('ideas.cravingTitle')}
+            </h2>
+            {(day.craving || day.cravingGroup) && (
+              <div aria-live="polite" className="flex flex-wrap gap-1.5">
+                {day.cravingGroup && (
+                  <button
+                    type="button"
+                    onClick={() => act(() => stopCravingGroup(date))}
+                    aria-label={t('ideas.removeKind', {
+                      name: t(`groups.${day.cravingGroup.key}`),
+                    })}
+                    className={ON_CHIP}
+                  >
+                    {t(`groups.${day.cravingGroup.key}`)}
+                    <Icon name="close" className="size-3.5" />
+                  </button>
+                )}
+                {day.craving && (
+                  <button
+                    type="button"
+                    onClick={() => act(() => stopCraving(date))}
+                    aria-label={t('ideas.removeCraving', { name: day.craving.name })}
+                    className={ON_CHIP}
+                  >
+                    {t('ideas.with', { name: day.craving.name })}
+                    <Icon name="close" className="size-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
+            <CravingPicker
+              {...craving}
+              idPrefix="craving-panel"
+              onPick={pickCraving}
+              onPickGroup={pickGroup}
+              listClassName="max-h-52"
+            />
+          </section>
+
+          <section aria-labelledby="missing-panel" className={PANEL}>
+            <h2 id="missing-panel" className="font-bold text-lg">
+              {t('ideas.missingTitle')}
+            </h2>
+            {day.missingIngredients.length === 0 ? (
+              <p className="text-muted text-sm">{t('ideas.tapMagnet')}</p>
+            ) : (
+              <>
+                <div aria-live="polite" className="flex flex-wrap gap-1.5">
+                  {day.missingIngredients.map(ingredient => (
+                    <button
+                      key={ingredient.key}
+                      type="button"
+                      onClick={() => act(() => haveIngredient(date, ingredient.name))}
+                      aria-label={t('ideas.haveIt', { name: ingredient.name })}
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-2 border-negative border-dashed bg-raised px-3 font-semibold text-negative text-sm"
+                    >
+                      {ingredient.name}
+                      <Icon name="close" className="size-3.5" />
+                    </button>
+                  ))}
+                </div>
+                <p className="text-muted text-[13px]">{t('ideas.missingGoesToList')}</p>
+              </>
+            )}
+          </section>
+
+          <p className="flex flex-wrap gap-x-4 gap-y-1 px-2 text-muted text-[13px]">
+            <span>
+              <b className="text-ink">{t('keys.enter')}</b> {t('ideas.keys.choose')}
+            </span>
+            <span>
+              <b className="text-ink">→</b> {t('ideas.keys.another')}
+            </span>
+            <span>
+              <b className="text-ink">Ctrl Z</b> {t('ideas.keys.undo')}
+            </span>
+            <span>
+              <b className="text-ink">Esc</b> {t('ideas.keys.close')}
+            </span>
+          </p>
+        </aside>
       </div>
 
       <CravingDialog
         isOpen={isCravingOpen}
-        ingredients={book.available
-          .flatMap(each => each.ingredients)
-          .filter(ingredient => !day.isMissing(ingredient))}
-        groups={[
-          ...new Set(
-            book.dishes
-              .filter(each => day.allows(each))
-              .flatMap(each => (each.group ? [each.group.key] : [])),
-          ),
-        ]}
-        selectedGroup={day.cravingGroup?.key}
+        {...craving}
         onPick={name => {
           setIsCravingOpen(false);
-          act(() => craveIngredient(date, name));
+          pickCraving(name);
         }}
         onPickGroup={group => {
           setIsCravingOpen(false);
-          act(() => (group ? craveGroup(date, group) : stopCravingGroup(date)));
+          pickGroup(group);
         }}
         onClose={() => setIsCravingOpen(false)}
       />
