@@ -32,8 +32,8 @@
 
 <table align="center">
   <tr>
-    <td><img src="design/screenshots/en/shopping.webp" alt="The shopping list, filled with what you said you have none of" width="200" /></td>
-    <td><img src="design/screenshots/en/family.webp" alt="Your family: who is in it, each with their face, and the link for others to join" width="200" /></td>
+    <td><img src="design/screenshots/en/shopping.webp" alt="The shopping list, with one thing already bought" width="200" /></td>
+    <td><img src="design/screenshots/en/family.webp" alt="Opening a shared link: an invitation to the family of ana, luis and marta, with their faces" width="200" /></td>
   </tr>
 </table>
 
