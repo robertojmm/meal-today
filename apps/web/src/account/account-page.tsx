@@ -17,6 +17,8 @@ import { AvatarPicker } from '../profile/components/avatar-picker';
 import { useIsOnline } from '../pwa/use-is-online';
 import { useCreateRecoveryCode, useRecoveryCodeStatus } from './api';
 import { RecoveryCodePanel } from './components/recovery-code-panel';
+import { downloadMyData } from './download-my-data';
+import type { Person } from './my-data';
 
 const DANGER_BUTTON =
   'inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-negative px-5 font-semibold text-sm text-raised hover:brightness-110 disabled:cursor-default disabled:opacity-60';
@@ -88,6 +90,10 @@ export default function AccountPage() {
           <SignOutSection onSigningOut={setIsSigningOut} />
           <PasswordSection isOnline={isOnline} />
           <RecoverySection userId={user.id} username={nameOf(user)} isOnline={isOnline} />
+          <DataSection
+            person={{ id: user.id, username: nameOf(user), createdAt: user.createdAt }}
+            isOnline={isOnline}
+          />
           <DeleteSection
             isAdmin={isAdmin(user)}
             isOnline={isOnline}
@@ -348,6 +354,46 @@ function RecoverySection({
           )}
         </div>
       )}
+    </Section>
+  );
+}
+
+/** The right of access, and to take it all elsewhere. */
+function DataSection({ person, isOnline }: { person: Person; isOnline: boolean }) {
+  const { t } = useTranslation();
+  const [isBusy, setIsBusy] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  const download = async () => {
+    setIsBusy(true);
+    setHasFailed(false);
+    try {
+      await downloadMyData(person);
+    } catch {
+      setHasFailed(true);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  return (
+    <Section icon="download" title={t('account.dataTitle')}>
+      <p className="text-muted text-sm leading-relaxed">{t('account.dataWhat')}</p>
+      {hasFailed && (
+        <p role="alert" className={ALERT}>
+          {t('account.problems.unexpected')}
+        </p>
+      )}
+      <button
+        type="button"
+        className={`self-start ${SMALL_OTHER_BUTTON}`}
+        disabled={!isOnline || isBusy}
+        aria-busy={isBusy}
+        onClick={download}
+      >
+        <Icon name="download" className="size-4" />
+        {t('account.downloadData')}
+      </button>
     </Section>
   );
 }

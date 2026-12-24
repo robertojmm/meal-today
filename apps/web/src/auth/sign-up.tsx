@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { Icon } from '../components/icon';
@@ -79,7 +79,12 @@ export default function SignUp() {
           {t('auth.noRecovery')}
         </p>
         <SubmitButton isSubmitting={isSubmitting}>{t('auth.signUp')}</SubmitButton>
-        <p className="text-muted text-xs leading-relaxed">{t('auth.privacyNote')}</p>
+        <p className="text-muted text-xs leading-relaxed">
+          <Trans
+            i18nKey="auth.privacyNote"
+            components={{ privacy: <Link to="/about" className="underline underline-offset-2" /> }}
+          />
+        </p>
       </form>
     </AuthLayout>
   );

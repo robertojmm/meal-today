@@ -150,6 +150,7 @@ export const en: Translations = {
   },
   settings: {
     title: 'Settings',
+    about: 'About and privacy',
     onDevice:
       'Your recipes and meals are kept on this device. With an account, they reach your other devices too.',
   },
@@ -280,6 +281,10 @@ export const en: Translations = {
     signOutWaiting_other:
       'There are {{count}} changes not sent, and they can’t be now: if you sign out, they are lost.',
     signOutAnyway: 'Sign out anyway',
+    dataTitle: 'Your data',
+    dataWhat:
+      'Download in one file everything we keep about you: your account, your face, your family, your recipes, your days and the shopping list.',
+    downloadData: 'Download my data',
     deleteTitle: 'Delete account',
     deleteWhat: 'This deletes your account and everything you kept with it. It cannot be undone.',
     deleteStart: 'Delete my account',
@@ -294,6 +299,43 @@ export const en: Translations = {
       tooManyAttempts: 'Too many attempts. Wait a little and try again.',
       unexpected: 'Something went wrong. Please try again.',
     },
+  },
+  about: {
+    title: 'About and privacy',
+    summary:
+      'Meal today answers the question of every day: what shall we eat today? Keep your recipes, note what you eat and get the shopping list ready, alone or as a family.',
+    ownerTitle: 'Who is behind it',
+    owner:
+      'Meal today is a personal, non-profit project by {{name}}, who is also responsible for your data. Write for anything at all:',
+    privacyTitle: 'Your privacy',
+    privacy: {
+      device: 'Without an account, everything stays on your device: nothing reaches us.',
+      account:
+        'For the account we only keep your username and a hash of your password. We do not ask for an email or anything else. Of the recovery code, too, we only keep a hash.',
+      meals:
+        'With an account we keep your face, your recipes, your days and your shopping list, so that they are on all your devices. That is all they are for: no ads, no profiling, and they are never sold or given to anyone.',
+      family:
+        'Whoever is in your family sees your name and your face, and shares the recipes, the days and the shopping list with you. The dishes you ban are yours alone.',
+      cookies:
+        'We use a single cookie, the one that keeps you signed in, which expires after 7 days without using the app. On the device we also keep your language, your theme and whether you want sound. All of it is needed for the app to work, so there is no cookie banner. There is no analytics and nothing from third parties.',
+      bots: 'To stop bots we keep a hash of your IP for 24 hours. Our logs do not keep your IP; those of the server, run by Vercel, are deleted on their own after a short while.',
+      processors:
+        'The app runs on Vercel (the server) and Neon (the database), who process the data on our behalf. They are US companies and protect it with the safeguards the GDPR asks for: the EU-US Data Privacy Framework or standard contractual clauses.',
+      basis:
+        'We process your data to give you the service you ask for when you create the account (art. 6.1.b GDPR). The hash of your IP, for our legitimate interest in protecting the app from abuse (art. 6.1.f).',
+      retention:
+        'We keep it while you have the account. When you delete it, everything goes at once, and the hash of your IP after 24 hours.',
+    },
+    rightsTitle: 'Your rights',
+    rights:
+      'In <account>Account</account> you can download all your data and delete your account whenever you like. To correct it, object or any other GDPR right, write to the address above.',
+    complaint:
+      'If the answer does not convince you, you can complain to the <aepd>Spanish Data Protection Agency</aepd> (AEPD).',
+    avatarsTitle: 'The faces',
+    avatars:
+      'Faces are drawn on your device with DiceBear: the sketch style is Notionists, by Zoish, and the illustration style is Lorelei, by Lisa Wischofsky. Both are in the public domain (CC0).',
+    version: 'Version {{version}}',
+    updated: 'Updated on 24 December 2026',
   },
   auth: {
     signIn: 'Sign in',
@@ -318,7 +360,7 @@ export const en: Translations = {
     password: 'Password',
     passwordHint: 'At least 8 characters.',
     privacyNote:
-      'We only keep your username and a hash of your password, never the password itself. We use a cookie to keep you signed in and, to stop bots, a hash of your IP for 24 hours.',
+      'We only ask for a username and a password, and of the password we keep a hash, never the password itself. We use a single cookie, for your session. <privacy>All about your privacy</privacy>.',
     errors: {
       usernameTaken: 'That username is already taken.',
       invalidUsername: 'The username must have 3 to 20 letters, digits or underscores.',

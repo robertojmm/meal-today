@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { Home } from './home/home';
 import { UpdateNotice } from './pwa/update-notice';
 
+const AboutPage = lazy(() => import('./about/about-page'));
 const AccountPage = lazy(() => import('./account/account-page'));
 const CataloguePage = lazy(() => import('./recipes/catalogue-page'));
 const DishFormPage = lazy(() => import('./recipes/dish-form-page'));
@@ -32,6 +33,7 @@ export function App() {
         <Route path="/recipes/:dishId" element={<DishFormPage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/family/:token" element={<JoinFamilyPage />} />
         <Route path="/account/recovery-code" element={<RecoveryCodePage />} />

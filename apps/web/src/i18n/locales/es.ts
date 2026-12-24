@@ -148,6 +148,7 @@ export const es = {
   },
   settings: {
     title: 'Ajustes',
+    about: 'Acerca de y privacidad',
     onDevice:
       'Tus recetas y lo que comes se guardan en este dispositivo. Con una cuenta, llegan también a tus otros dispositivos.',
   },
@@ -283,6 +284,10 @@ export const es = {
     signOutWaiting_other:
       'Hay {{count}} cambios sin enviar y ahora no se puede: si cierras la sesión, se pierden.',
     signOutAnyway: 'Cerrar sesión igualmente',
+    dataTitle: 'Tus datos',
+    dataWhat:
+      'Descarga en un archivo todo lo que guardamos de ti: tu cuenta, tu cara, tu familia, tus recetas, tus días y la lista de la compra.',
+    downloadData: 'Descargar mis datos',
     deleteTitle: 'Borrar la cuenta',
     deleteWhat: 'Se borran tu cuenta y todo lo que guardaste con ella. No se puede deshacer.',
     deleteStart: 'Borrar mi cuenta',
@@ -297,6 +302,43 @@ export const es = {
       tooManyAttempts: 'Demasiados intentos. Espera un poco y vuelve a probar.',
       unexpected: 'Algo ha fallado. Inténtalo de nuevo.',
     },
+  },
+  about: {
+    title: 'Acerca de y privacidad',
+    summary:
+      'Meal today responde a la pregunta de cada día: ¿qué comemos hoy? Guarda tus recetas, apunta lo que coméis y prepara la lista de la compra, solo o en familia.',
+    ownerTitle: 'Quién está detrás',
+    owner:
+      'Meal today es un proyecto personal y sin ánimo de lucro de {{name}}, que es también el responsable de tus datos. Escríbele para cualquier cosa:',
+    privacyTitle: 'Tu privacidad',
+    privacy: {
+      device: 'Sin cuenta, todo se queda en tu dispositivo: no nos llega nada.',
+      account:
+        'Para la cuenta solo guardamos tu nombre de usuario y un hash de tu contraseña. No pedimos correo ni ningún otro dato. Del código de recuperación guardamos también solo un hash.',
+      meals:
+        'Con cuenta guardamos tu cara, tus recetas, tus días y tu lista de la compra, para que estén en todos tus dispositivos. Solo sirven para eso: ni anuncios, ni perfiles, ni se venden ni se ceden a nadie.',
+      family:
+        'Quien esté en tu familia ve tu nombre y tu cara, y comparte contigo las recetas, los días y la lista de la compra. Los platos que vetas son solo tuyos.',
+      cookies:
+        'Usamos una única cookie, la que mantiene tu sesión abierta, que caduca a los 7 días sin usar la app. En el dispositivo guardamos además tu idioma, tu tema y si quieres sonido. Todo es necesario para que la app funcione, así que no hay aviso de cookies. No hay analítica ni nada de terceros.',
+      bots: 'Para frenar a los bots guardamos un hash de tu IP durante 24 horas. Nuestros registros no guardan tu IP; los del servidor, que lleva Vercel, se borran solos en poco tiempo.',
+      processors:
+        'La app funciona en Vercel (el servidor) y Neon (la base de datos), que tratan los datos en nuestro nombre. Son empresas de EE. UU. y los protegen con las garantías que pide el RGPD: el Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo.',
+      basis:
+        'Tratamos tus datos para darte el servicio que pides al crear la cuenta (art. 6.1.b del RGPD). El hash de la IP, por nuestro interés legítimo en proteger la app de abusos (art. 6.1.f).',
+      retention:
+        'Lo guardamos mientras tengas la cuenta. Al borrarla se borra todo al momento, y el hash de la IP, a las 24 horas.',
+    },
+    rightsTitle: 'Tus derechos',
+    rights:
+      'Desde <account>Cuenta</account> puedes descargar todos tus datos y borrar tu cuenta cuando quieras. Para corregirlos, oponerte o cualquier otro derecho del RGPD, escribe al correo de arriba.',
+    complaint:
+      'Si no te convence la respuesta, puedes reclamar ante la <aepd>Agencia Española de Protección de Datos</aepd>.',
+    avatarsTitle: 'Las caras',
+    avatars:
+      'Las caras se dibujan en tu dispositivo con DiceBear: el estilo boceto es Notionists, de Zoish, y el estilo ilustración es Lorelei, de Lisa Wischofsky. Los dos son de dominio público (CC0).',
+    version: 'Versión {{version}}',
+    updated: 'Actualizado el 24 de diciembre de 2026',
   },
   auth: {
     signIn: 'Entrar',
@@ -321,7 +363,7 @@ export const es = {
     password: 'Contraseña',
     passwordHint: 'Al menos 8 caracteres.',
     privacyNote:
-      'Solo guardamos tu nombre de usuario y un hash de tu contraseña, nunca la contraseña. Usamos una cookie para mantener tu sesión y, para frenar a los bots, un hash de tu IP durante 24 horas.',
+      'Solo te pedimos un nombre de usuario y una contraseña, y de la contraseña guardamos un hash, nunca la contraseña. Usamos una única cookie, la de la sesión. <privacy>Todo sobre tu privacidad</privacy>.',
     errors: {
       usernameTaken: 'Ese nombre de usuario ya está cogido.',
       invalidUsername: 'El nombre de usuario debe tener de 3 a 20 letras, números o guiones bajos.',

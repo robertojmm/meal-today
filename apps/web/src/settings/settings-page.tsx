@@ -32,6 +32,11 @@ export default function SettingsPage() {
         </Link>
         <p className="px-1 text-muted text-sm leading-snug">{t('settings.onDevice')}</p>
         <InstallRow className={ROW} />
+        <Link to="/about" className={`${ROW} hover:bg-raised`}>
+          <Icon name="info" />
+          <span className="flex-1">{t('settings.about')}</span>
+          <Icon name="chevron" className="size-[18px] text-muted" />
+        </Link>
         <div className="flex flex-wrap gap-3">
           <LanguagePicker />
           <ThemePicker />
