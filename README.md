@@ -24,11 +24,16 @@
 
 <table align="center">
   <tr>
-    <td><img src="design/screenshots/en/home.webp" alt="The home screen: a serving cloche asking what shall we eat today" width="170" /></td>
-    <td><img src="design/screenshots/en/ideas.webp" alt="An idea for today, lasagne, with its ingredients as magnets" width="170" /></td>
-    <td><img src="design/screenshots/en/recipes.webp" alt="The recipes, pinned to the fridge door by kind of dish" width="170" /></td>
-    <td><img src="design/screenshots/en/shopping.webp" alt="The shopping list, filled with what you said you have none of" width="170" /></td>
-    <td><img src="design/screenshots/en/family.webp" alt="Your family: who is in it, each with their face, and the link for others to join" width="170" /></td>
+    <td><img src="design/screenshots/en/home.webp" alt="The home screen: a serving cloche asking what shall we eat today" width="200" /></td>
+    <td><img src="design/screenshots/en/ideas.webp" alt="An idea for today, lasagne, with its ingredients as magnets" width="200" /></td>
+    <td><img src="design/screenshots/en/recipes.webp" alt="The recipes, pinned to the fridge door by kind of dish" width="200" /></td>
+  </tr>
+</table>
+
+<table align="center">
+  <tr>
+    <td><img src="design/screenshots/en/shopping.webp" alt="The shopping list, filled with what you said you have none of" width="200" /></td>
+    <td><img src="design/screenshots/en/family.webp" alt="Your family: who is in it, each with their face, and the link for others to join" width="200" /></td>
   </tr>
 </table>
 
