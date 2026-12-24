@@ -6,7 +6,7 @@ import type { RecipeBook } from '../entities/recipe-book';
 import type { MealHistory } from './meal-history';
 import { seededRandom } from './seeded-random';
 
-/** Dishes eaten this many days ago, or fewer, are left out unless nothing else is left. */
+/** Dishes eaten, or planned, this many days away or fewer are left out unless nothing else is left. */
 export const RECENT_DAYS = 2;
 /** A dish eaten this many days ago, or more, is as likely as one never eaten. */
 export const FULL_WEIGHT_AFTER_DAYS = 14;
@@ -69,7 +69,7 @@ export class SuggestionDeck {
   }
 
   private isRecent(dish: Dish): boolean {
-    const days = this.history.daysSinceEaten(dish.id, this.day.date);
+    const days = this.history.daysToNearest(dish.id, this.day.date);
 
     return days !== undefined && days <= RECENT_DAYS;
   }

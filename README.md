@@ -98,6 +98,7 @@
 - **Variety.** What you ate in the last two days does not come up, unless nothing else is left, and dishes not eaten for a while come up more.
 - **Your recipe book**, grouped by kind of dish (soups and stews, pasta and rice, meat, fish, eggs and vegetables, quick and fresh), with when each dish was last made.
 - **A catalogue to start**: tick the dishes you usually make, or type your own, a name and a few ingredients as chips.
+- **Plan the week**: choose the dish for any of the next two weeks with the same deck of ideas. What is planned is not suggested on that day or the two around it.
 - **History**: what was eaten each day.
 - **Shopping list** that outlives the days: write anything down, tick it off, clear what was bought.
 - **Accounts** that sync across devices, with a drawn face to choose, a recovery code, password change, a download of all your data and deletion.

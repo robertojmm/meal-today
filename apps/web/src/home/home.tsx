@@ -21,7 +21,13 @@ export function Home() {
   const date = today();
   const day = useDay(date);
   const history = useHistory();
-  const lastMeal = history.days.find(each => each.date.isBefore(date));
+  // The next day with a meal planned: history is newest first.
+  const next = [...history.days].reverse().find(each => date.isBefore(each.date));
+  const nextLabel =
+    next &&
+    (next.date.isEqualTo(date.plusDays(1))
+      ? t('when.tomorrow')
+      : dayName(i18n.language, next.date));
   const list = useShoppingList();
   const toBuy = list.toBuy.length;
   const isWelcomed = useIsWelcomed();
@@ -160,11 +166,11 @@ export function Home() {
       <Week date={date} history={history} todayMeal={day.meal?.dishName} />
 
       <div className="grid grid-cols-2 gap-3.5 lg:hidden">
-        <Link to="/history" className="block">
+        <Link to="/week" className="block">
           <Note pin="blue" tilt="-rotate-2" className="h-full px-3.5 pt-5 pb-3 font-hand">
-            <p className="text-[17px] text-faint">{t('home.lastMeal')}</p>
+            <p className="text-[17px] text-faint">{next ? nextLabel : t('home.weekNote')}</p>
             <p className="text-[23px] text-pen leading-tight">
-              {lastMeal?.meal?.dishName ?? t('home.nothingYet')}
+              {next?.meal?.dishName ?? t('home.planTheWeek')}
             </p>
           </Note>
         </Link>
@@ -188,7 +194,7 @@ export function Home() {
 
 const TILTS = ['-rotate-1', 'rotate-[0.8deg]', '-rotate-[0.6deg]', 'rotate-0', 'rotate-1'];
 
-/** What was eaten this week, day by day, on a computer: today with a ring around it. */
+/** This week on a computer, day by day: what was eaten, and today and what is to come, to plan. */
 function Week({
   date,
   history,
@@ -202,33 +208,55 @@ function Week({
 
   return (
     <section aria-labelledby="week-title" className="mt-6 hidden flex-col gap-4 lg:flex">
-      <h2 id="week-title" className="font-semibold text-muted text-sm uppercase tracking-wide">
-        {t('home.week')}
-      </h2>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="week-title" className="font-semibold text-muted text-sm uppercase tracking-wide">
+          {t('home.week')}
+        </h2>
+        <Link to="/week" className="font-semibold text-sm underline underline-offset-4">
+          {t('home.planTheWeek')}
+        </Link>
+      </div>
       <ol className="grid grid-cols-7 gap-4">
         {weekOf(date).map((each, index) => {
           const isToday = each.isEqualTo(date);
-          const isLater = date.isBefore(each);
+          const isPast = each.isBefore(date);
           const meal = isToday
             ? todayMeal
             : history.days.find(day => day.date.isEqualTo(each))?.meal?.dishName;
+          const look = `flex min-h-20 flex-col px-3.5 pt-3 pb-3.5 shadow-[0_4px_10px_rgba(35,64,58,0.14)] ${TILTS[index % TILTS.length]} ${
+            isToday
+              ? 'bg-raised outline-[2.5px] outline-accent outline-offset-[3px] outline-dashed'
+              : isPast || meal
+                ? 'bg-surface'
+                : 'bg-surface/45 shadow-none hover:bg-surface/80'
+          }`;
+          const content = (
+            <>
+              <span className="font-semibold text-[13px] text-muted">
+                {dayName(i18n.language, each)}
+              </span>
+              <span className="mt-1 font-hand text-[20px] text-pen leading-tight">
+                {meal ?? (isToday ? t('home.notChosen') : '')}
+              </span>
+              {!isPast && !isToday && !meal && (
+                <span className="mt-auto font-semibold text-faint text-xs">{t('week.pick')}</span>
+              )}
+            </>
+          );
 
           return (
-            <li
-              key={each.toPrimitives()}
-              aria-current={isToday ? 'date' : undefined}
-              className={`min-h-20 px-3.5 pt-3 pb-3.5 shadow-[0_4px_10px_rgba(35,64,58,0.14)] ${TILTS[index % TILTS.length]} ${
-                isToday
-                  ? 'bg-raised outline-[2.5px] outline-accent outline-offset-[3px] outline-dashed'
-                  : isLater
-                    ? 'bg-surface/45 shadow-none'
-                    : 'bg-surface'
-              }`}
-            >
-              <p className="font-semibold text-[13px] text-muted">{dayName(i18n.language, each)}</p>
-              <p className="mt-1 font-hand text-[20px] text-pen leading-tight">
-                {meal ?? (isToday ? t('home.notChosen') : '')}
-              </p>
+            <li key={each.toPrimitives()} aria-current={isToday ? 'date' : undefined}>
+              {isPast ? (
+                <div className={`h-full ${look}`}>{content}</div>
+              ) : (
+                <Link
+                  to={isToday ? '/ideas' : `/ideas?day=${each.toPrimitives()}`}
+                  state={{ from: '/' }}
+                  className={`h-full transition-transform hover:-translate-y-0.5 ${look}`}
+                >
+                  {content}
+                </Link>
+              )}
             </li>
           );
         })}

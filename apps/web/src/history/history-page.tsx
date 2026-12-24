@@ -11,7 +11,10 @@ const SHOWN_DAYS = 60;
 export default function HistoryPage() {
   const { t, i18n } = useTranslation();
   const date = today();
-  const days = useHistory().days.slice(0, SHOWN_DAYS);
+  // What is planned for the days to come is not eaten yet.
+  const days = useHistory()
+    .days.filter(day => !date.isBefore(day.date))
+    .slice(0, SHOWN_DAYS);
 
   return (
     <FridgeLayout>

@@ -7,6 +7,8 @@ export const en: Translations = {
     en: 'English',
   },
   home: {
+    weekNote: 'The week',
+    planTheWeek: 'Plan the week',
     clickForIdeas: 'Click and I’ll lift the lid, or press',
     wholeList: 'See the whole list',
     week: 'This week',
@@ -16,14 +18,13 @@ export const en: Translations = {
     tapForIdeas: 'Tap and I’ll lift the lid',
     todayIs: 'Today it is:',
     changeIdea: 'Change my mind',
-    lastMeal: 'Your last meal',
-    nothingYet: 'Nothing yet',
     shopping: 'Shopping list',
     nothingToBuy: 'Nothing',
     thingsToBuy_one: '{{count}} thing',
     thingsToBuy_other: '{{count}} things',
   },
   nav: {
+    week: 'The week',
     label: 'Sections',
     today: 'Today',
     shopping: 'Shopping',
@@ -31,6 +32,7 @@ export const en: Translations = {
     history: 'What you ate',
   },
   when: {
+    tomorrow: 'Tomorrow',
     today: 'Today',
     yesterday: 'Yesterday',
     never: 'You have never made it!',
@@ -38,6 +40,7 @@ export const en: Translations = {
     daysAgo_other: '{{count}} days ago',
   },
   ideas: {
+    planningFor: 'For {{day}}',
     missingTitle: 'Today I have no…',
     missingGoesToList: 'It is on the shopping list already. Tap it if you have it after all.',
     keys: { choose: 'make it', another: 'another', undo: 'undo', close: 'close' },
@@ -165,6 +168,18 @@ export const en: Translations = {
     add_other: 'Add {{count}} dishes',
     skip: 'I’ll start with my own',
     haveAccount: 'I have an account',
+  },
+  week: {
+    title: 'The week',
+    hint: 'Choose what to eat on the days ahead. What is planned is not suggested on that day or the ones around it.',
+    thisWeek: 'This week',
+    nextWeek: 'Next week',
+    nothing: 'Nothing planned',
+    pick: 'Choose',
+    change: 'Change',
+    remove: 'Remove',
+    removeLabel: 'Remove {{dish}} from {{day}}',
+    history: 'What you ate before',
   },
   history: {
     title: 'What you have eaten',
@@ -356,7 +371,7 @@ export const en: Translations = {
     rights:
       'In <account>Account</account> you can download all your data and delete your account whenever you like. To correct it, object or any other GDPR right, write to the address above.',
     complaint:
-      'If the answer does not convince you, you can complain to the <aepd>Spanish Data Protection Agency</aepd> (AEPD).',
+      'You also have the right to complain to the <aepd>Spanish Data Protection Agency</aepd> (AEPD).',
     openSourceTitle: 'Open source',
     openSource:
       'Meal today is open source, under the MIT licence. You can see how it is made, from syncing offline to this very page, and check that it does what is told here.',

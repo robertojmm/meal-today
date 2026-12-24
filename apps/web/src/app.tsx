@@ -18,6 +18,7 @@ const SettingsPage = lazy(() => import('./settings/settings-page'));
 const ShoppingPage = lazy(() => import('./shopping/shopping-page'));
 const SignIn = lazy(() => import('./auth/sign-in'));
 const SignUp = lazy(() => import('./auth/sign-up'));
+const WeekPage = lazy(() => import('./week/week-page'));
 
 export function App() {
   return (
@@ -31,6 +32,7 @@ export function App() {
         <Route path="/recipes/catalogue" element={<CataloguePage />} />
         <Route path="/recipes/new" element={<DishFormPage />} />
         <Route path="/recipes/:dishId" element={<DishFormPage />} />
+        <Route path="/week" element={<WeekPage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/about" element={<AboutPage />} />

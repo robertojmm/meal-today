@@ -1,6 +1,6 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import { type Dish, type DishGroupKey, SuggestionDeck } from '@meal-today/meals-domain';
 
@@ -27,7 +27,7 @@ import {
   takeSnapshot,
 } from '../meals/meal-actions';
 import { today, useDay, useHistory, useRecipeBook } from '../meals/meals';
-import { lastEaten } from '../meals/when';
+import { dayName, lastEaten, plannedDay } from '../meals/when';
 import { CravingDialog, CravingPicker } from './craving-dialog';
 
 /** How far the note has to be dragged to count as an answer. */
@@ -47,9 +47,15 @@ function Key({ children }: { children: string }) {
 }
 
 export default function IdeasPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const date = today();
+  const [params] = useSearchParams();
+  const now = today();
+  // Planning a day to come, or choosing for today.
+  const date = plannedDay(params.get('day'), now) ?? now;
+  const isPlanning = !date.isEqualTo(now);
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  const back = from === '/' || from === '/week' ? from : isPlanning ? '/week' : '/';
   const book = useRecipeBook();
   const day = useDay(date);
   const history = useHistory();
@@ -91,7 +97,7 @@ export default function IdeasPage() {
 
   async function choose(chosen: Dish) {
     await chooseDish(date, chosen.id);
-    navigate('/');
+    navigate(back);
   }
 
   const intro = t(INTROS[undos.length % INTROS.length] ?? 'ideas.intro1');
@@ -114,8 +120,8 @@ export default function IdeasPage() {
     act(() => (group ? craveGroup(date, group) : stopCravingGroup(date)));
 
   // On a computer: Enter keeps it, the right arrow asks for another, Ctrl+Z undoes, Esc leaves.
-  const keys = useRef({ choose: () => {}, another, undo, leave: () => navigate('/') });
-  keys.current = { choose: () => dish && choose(dish), another, undo, leave: () => navigate('/') };
+  const keys = useRef({ choose: () => {}, another, undo, leave: () => navigate(back) });
+  keys.current = { choose: () => dish && choose(dish), another, undo, leave: () => navigate(back) };
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
       const isUndo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z';
@@ -145,13 +151,18 @@ export default function IdeasPage() {
       <title>{t('ideas.title')}</title>
       <header className="flex items-center justify-between">
         <Link
-          to="/"
+          to={back}
           aria-label={t('common.close')}
           className="inline-flex size-11 items-center justify-center rounded-[12px] bg-raised/65 hover:bg-raised"
         >
           <Icon name="close" />
         </Link>
-        <span className="font-semibold text-muted text-sm">
+        <span className="flex flex-col items-center text-center font-semibold text-muted text-sm">
+          {isPlanning && (
+            <span className="font-bold text-base text-ink">
+              {t('ideas.planningFor', { day: dayName(i18n.language, date, true) })}
+            </span>
+          )}
           {dish ? t('ideas.left', { count: deck.dishes.length }) : t('ideas.noIdeas')}
         </span>
         <button

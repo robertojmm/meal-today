@@ -65,6 +65,24 @@ describe('SuggestionDeck', () => {
     );
   });
 
+  test('leaves out what is planned for the next two days, and around a day being planned', () => {
+    const tomorrow = new Day(TODAY.plusDays(1)).choosing(omelette);
+    const later = new Day(TODAY.plusDays(4)).choosing(rice);
+
+    assert.deepEqual(names(deckOf([omelette, rice, salad], today(), [tomorrow, later])).sort(), [
+      'Arroz con pollo',
+      'Ensalada',
+    ]);
+    // Planning Saturday: Friday's and Monday's dishes are too close, Wednesday's is not.
+    const saturday = new Day(TODAY.plusDays(3));
+    const around = [
+      new Day(TODAY).choosing(salad),
+      new Day(TODAY.plusDays(2)).choosing(omelette),
+      new Day(TODAY.plusDays(5)).choosing(rice),
+    ];
+    assert.deepEqual(names(deckOf([omelette, rice, salad], saturday, around)), ['Ensalada']);
+  });
+
   test('weighs dishes by how long ago they were eaten', () => {
     const deck = deckOf([omelette, rice, salad], today(), [
       ateDaysAgo(7, omelette),

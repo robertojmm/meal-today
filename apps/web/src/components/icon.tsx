@@ -15,6 +15,12 @@ const SHAPES = {
   ),
   close: <path d="M6 6l12 12M18 6 6 18" />,
   dish: <path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 8V6" />,
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </>
+  ),
   list: <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />,
   book: <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" />,
   clock: (

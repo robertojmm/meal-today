@@ -5,6 +5,8 @@ export const es = {
     en: 'English',
   },
   home: {
+    weekNote: 'La semana',
+    planTheWeek: 'Planear la semana',
     clickForIdeas: 'Haz clic y levanto la tapa, o pulsa',
     wholeList: 'Ver la lista entera',
     week: 'Esta semana',
@@ -14,14 +16,13 @@ export const es = {
     tapForIdeas: 'Toca y levanto la campana',
     todayIs: 'Hoy toca:',
     changeIdea: 'Cambiar de idea',
-    lastMeal: 'Lo último que comiste',
-    nothingYet: 'Aún nada',
     shopping: 'Para la compra',
     nothingToBuy: 'Nada',
     thingsToBuy_one: '{{count}} cosa',
     thingsToBuy_other: '{{count}} cosas',
   },
   nav: {
+    week: 'La semana',
     label: 'Secciones',
     today: 'Hoy',
     shopping: 'Compra',
@@ -29,6 +30,7 @@ export const es = {
     history: 'Lo que has comido',
   },
   when: {
+    tomorrow: 'Mañana',
     today: 'Hoy',
     yesterday: 'Ayer',
     never: '¡Nunca lo has hecho!',
@@ -36,6 +38,7 @@ export const es = {
     daysAgo_other: 'Hace {{count}} días',
   },
   ideas: {
+    planningFor: 'Para el {{day}}',
     missingTitle: 'Hoy no tengo',
     missingGoesToList: 'Ya está en la lista de la compra. Púlsalo si al final lo tienes.',
     keys: { choose: 'la hago', another: 'otra', undo: 'deshacer', close: 'cerrar' },
@@ -163,6 +166,18 @@ export const es = {
     add_other: 'Añadir {{count}} platos',
     skip: 'Empiezo con los míos',
     haveAccount: 'Ya tengo cuenta',
+  },
+  week: {
+    title: 'La semana',
+    hint: 'Elige qué comer los próximos días. Lo planeado no te lo propondré ni ese día ni los de alrededor.',
+    thisWeek: 'Esta semana',
+    nextWeek: 'La semana que viene',
+    nothing: 'Sin plan',
+    pick: 'Elegir',
+    change: 'Cambiar',
+    remove: 'Quitar',
+    removeLabel: 'Quitar {{dish}} de {{day}}',
+    history: 'Lo que has comido antes',
   },
   history: {
     title: 'Lo que has comido',
@@ -359,7 +374,7 @@ export const es = {
     rights:
       'Desde <account>Cuenta</account> puedes descargar todos tus datos y borrar tu cuenta cuando quieras. Para corregirlos, oponerte o cualquier otro derecho del RGPD, escribe al correo de arriba.',
     complaint:
-      'Si no te convence la respuesta, puedes reclamar ante la <aepd>Agencia Española de Protección de Datos</aepd>.',
+      'También tienes derecho a reclamar ante la <aepd>Agencia Española de Protección de Datos</aepd>.',
     openSourceTitle: 'Código abierto',
     openSource:
       'Meal today es de código abierto, con licencia MIT. Puedes ver cómo está hecho, desde la sincronización sin conexión hasta esta página, y comprobar que hace lo que aquí se cuenta.',

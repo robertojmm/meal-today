@@ -87,6 +87,7 @@ function ToBuy({ count, className = '' }: { count: number; className?: string })
 
 const SECTIONS = [
   { to: '/', icon: 'dish', label: 'nav.today', end: true },
+  { to: '/week', icon: 'calendar', label: 'nav.week', end: false },
   { to: '/shopping', icon: 'list', label: 'nav.shopping', end: false },
   { to: '/recipes', icon: 'book', label: 'nav.recipes', end: false },
   { to: '/history', icon: 'clock', label: 'nav.history', end: false },
