@@ -227,7 +227,7 @@ function Week({
             >
               <p className="font-semibold text-[13px] text-muted">{dayName(i18n.language, each)}</p>
               <p className="mt-1 font-hand text-[20px] text-pen leading-tight">
-                {meal ?? (isToday ? '¿…?' : '')}
+                {meal ?? (isToday ? t('home.notChosen') : '')}
               </p>
             </li>
           );

@@ -89,7 +89,7 @@ const SECTIONS = [
   { to: '/', icon: 'dish', label: 'nav.today', end: true },
   { to: '/shopping', icon: 'list', label: 'nav.shopping', end: false },
   { to: '/recipes', icon: 'book', label: 'nav.recipes', end: false },
-  { to: '/history', icon: 'clock', label: 'history.title', end: false },
+  { to: '/history', icon: 'clock', label: 'nav.history', end: false },
 ] as const satisfies readonly { to: string; icon: IconName; label: string; end: boolean }[];
 
 /** On a computer the sections sit at the side, with who is using the app at the bottom. */

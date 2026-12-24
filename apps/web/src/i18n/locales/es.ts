@@ -8,6 +8,7 @@ export const es = {
     clickForIdeas: 'Haz clic y levanto la tapa, o pulsa',
     wholeList: 'Ver la lista entera',
     week: 'Esta semana',
+    notChosen: '¿…?',
     title: 'Meal today',
     question: '¿Qué comemos hoy?',
     tapForIdeas: 'Toca y levanto la campana',
@@ -25,6 +26,7 @@ export const es = {
     today: 'Hoy',
     shopping: 'Compra',
     recipes: 'Recetas',
+    history: 'Lo que has comido',
   },
   when: {
     today: 'Hoy',

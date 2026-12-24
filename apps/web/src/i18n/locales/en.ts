@@ -10,6 +10,7 @@ export const en: Translations = {
     clickForIdeas: 'Click and I’ll lift the lid, or press',
     wholeList: 'See the whole list',
     week: 'This week',
+    notChosen: '…?',
     title: 'Meal today',
     question: 'What shall we eat today?',
     tapForIdeas: 'Tap and I’ll lift the lid',
@@ -27,6 +28,7 @@ export const en: Translations = {
     today: 'Today',
     shopping: 'Shopping',
     recipes: 'Recipes',
+    history: 'What you ate',
   },
   when: {
     today: 'Today',
