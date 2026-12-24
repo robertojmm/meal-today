@@ -7,6 +7,7 @@ export const en: Translations = {
     en: 'English',
   },
   home: {
+    clearMeal: 'I don’t know yet',
     weekNote: 'The week',
     planTheWeek: 'Plan the week',
     clickForIdeas: 'Click and I’ll lift the lid, or press',
@@ -110,6 +111,8 @@ export const en: Translations = {
     clearBought: 'Remove the ticked ones',
   },
   recipes: {
+    allBanned: 'You have taken them all down: they are below.',
+    unbanAll: 'Put them all back up',
     search: 'Search a dish or an ingredient',
     noneFound: 'No recipe matches.',
     openHint: 'Click a recipe to see it here.',

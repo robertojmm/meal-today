@@ -5,6 +5,7 @@ export const es = {
     en: 'English',
   },
   home: {
+    clearMeal: 'Aún no lo sé',
     weekNote: 'La semana',
     planTheWeek: 'Planear la semana',
     clickForIdeas: 'Haz clic y levanto la tapa, o pulsa',
@@ -108,6 +109,8 @@ export const es = {
     clearBought: 'Quitar lo tachado',
   },
   recipes: {
+    allBanned: 'Las has despegado todas: están aquí abajo.',
+    unbanAll: 'Volver a pegar todas',
     search: 'Buscar un plato o un ingrediente',
     noneFound: 'Ninguna receta coincide.',
     openHint: 'Haz clic en una receta para verla aquí.',

@@ -24,7 +24,7 @@ import { GroupChips } from '../meals/components/group-chips';
 import { magnetLook } from '../meals/components/magnet';
 import { Note } from '../meals/components/note';
 import { PIN_COLORS, Pin, type PinColor } from '../meals/components/pin';
-import { chooseDish, unbanDish } from '../meals/meal-actions';
+import { chooseDish, unbanAll, unbanDish } from '../meals/meal-actions';
 import { today, useDay, useHistory, useRecipeBook } from '../meals/meals';
 import { lastEaten } from '../meals/when';
 
@@ -124,6 +124,8 @@ export default function RecipesPage() {
         <div className="lg:min-w-0 lg:flex-[3]">
           {all.length > 0 && dishes.length === 0 ? (
             <p className="mt-10 text-center text-muted">{t('recipes.noneFound')}</p>
+          ) : all.length === 0 && book.banned.length > 0 ? (
+            <p className="mt-10 text-center text-muted">{t('recipes.allBanned')}</p>
           ) : all.length === 0 ? (
             <div className="mt-10 flex flex-col items-center gap-1 text-center">
               <p className="text-muted">{t('recipes.empty')}</p>
@@ -189,9 +191,20 @@ export default function RecipesPage() {
               aria-labelledby="banned-title"
               className="mt-8 rounded-[12px] border-[1.5px] border-line border-dashed bg-raised/50 p-3"
             >
-              <h2 id="banned-title" className="font-semibold text-muted text-sm">
-                {t('recipes.banned')}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="banned-title" className="font-semibold text-muted text-sm">
+                  {t('recipes.banned')}
+                </h2>
+                {book.banned.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => unbanAll()}
+                    className="h-9 cursor-pointer rounded-[10px] px-2 font-semibold text-[13px] underline underline-offset-4"
+                  >
+                    {t('recipes.unbanAll')}
+                  </button>
+                )}
+              </div>
               <ul className="mt-1">
                 {book.banned.map(dish => (
                   <li key={dish.id.toPrimitives()} className="flex min-h-11 items-center gap-2">

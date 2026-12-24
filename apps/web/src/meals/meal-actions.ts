@@ -114,6 +114,14 @@ export const banDish = (id: DishId) =>
 export const unbanDish = (id: DishId) =>
   change(store => store.changeRecipeBook(id, book => book.withDish(book.get(id).unbanned())));
 
+/** Every dish turned down comes back, in one go. */
+export const unbanAll = () =>
+  change(async store => {
+    for (const dish of (await store.recipeBook()).banned) {
+      await store.changeRecipeBook(dish.id, book => book.withDish(book.get(dish.id).unbanned()));
+    }
+  });
+
 export interface DishInput {
   id?: string;
   name: string;

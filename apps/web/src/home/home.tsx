@@ -11,6 +11,7 @@ import { FridgeLayout } from '../meals/components/fridge-layout';
 import { Me } from '../meals/components/me';
 import { Note } from '../meals/components/note';
 import { isTyping } from '../meals/keys';
+import { forgetMeal } from '../meals/meal-actions';
 import { today, useDay, useHistory, useIsWelcomed, useShoppingList } from '../meals/meals';
 import { dayName, weekOf } from '../meals/when';
 import { ShoppingItems } from '../shopping/components/shopping-items';
@@ -100,12 +101,21 @@ export function Home() {
               <h1 className="mt-1 text-[42px] text-pen leading-none lg:text-[64px]">
                 {day.meal.dishName}
               </h1>
-              <Link
-                to="/ideas"
-                className="mt-3 inline-block font-sans font-semibold text-sm underline underline-offset-4"
-              >
-                {t('home.changeIdea')}
-              </Link>
+              <div className="mt-3 flex flex-wrap gap-x-5 font-sans font-semibold text-sm">
+                <Link
+                  to="/ideas"
+                  className="inline-flex min-h-9 items-center underline underline-offset-4"
+                >
+                  {t('home.changeIdea')}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => forgetMeal(date)}
+                  className="inline-flex min-h-9 cursor-pointer items-center text-[#7a6a1e] underline underline-offset-4"
+                >
+                  {t('home.clearMeal')}
+                </button>
+              </div>
             </Note>
           ) : (
             <>

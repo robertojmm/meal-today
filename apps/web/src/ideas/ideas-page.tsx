@@ -25,6 +25,7 @@ import {
   stopCravingGroup,
   stopCravings,
   takeSnapshot,
+  unbanAll,
 } from '../meals/meal-actions';
 import { today, useDay, useHistory, useRecipeBook } from '../meals/meals';
 import { dayName, lastEaten, plannedDay } from '../meals/when';
@@ -265,6 +266,7 @@ export default function IdeasPage() {
                     kind={day.cravingGroup && t(`groups.${day.cravingGroup.key}`)}
                     onStopCraving={() => act(() => stopCravings(date))}
                     onStartAgain={() => act(() => forgetSkips(date))}
+                    onUnbanAll={() => unbanAll()}
                   />
                 )}
               </Note>
@@ -419,9 +421,17 @@ interface EmptyDeckProps {
   kind?: string;
   onStopCraving: () => void;
   onStartAgain: () => void;
+  onUnbanAll: () => void;
 }
 
-function EmptyDeck({ reason, craving, kind, onStopCraving, onStartAgain }: EmptyDeckProps) {
+function EmptyDeck({
+  reason,
+  craving,
+  kind,
+  onStopCraving,
+  onStartAgain,
+  onUnbanAll,
+}: EmptyDeckProps) {
   const { t } = useTranslation();
   const action =
     'mt-3 font-sans font-semibold text-base underline underline-offset-4 cursor-pointer';
@@ -435,6 +445,11 @@ function EmptyDeck({ reason, craving, kind, onStopCraving, onStartAgain }: Empty
             <Link to="/recipes/catalogue" className={`inline-block ${action}`}>
               {t('ideas.pickFromList')}
             </Link>
+          )}
+          {reason === 'all-banned' && (
+            <button type="button" onClick={onUnbanAll} className={action}>
+              {t('recipes.unbanAll')}
+            </button>
           )}
           <Link to="/recipes/new" className={`inline-block ${action}`}>
             {t('ideas.addDish')}
