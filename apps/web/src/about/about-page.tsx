@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { BackButton } from '../components/back-button';
+import { GithubMark, REPOSITORY_URL } from '../components/github-mark';
 import { Logo } from '../components/logo';
 import { PageLayout } from '../components/page-layout';
 
@@ -75,6 +76,19 @@ export default function AboutPage() {
               }}
             />
           </p>
+        </Panel>
+
+        <Panel title={t('about.openSourceTitle')}>
+          <p className="text-[15px] leading-relaxed">{t('about.openSource')}</p>
+          <a
+            href={REPOSITORY_URL}
+            target="_blank"
+            rel="noreferrer"
+            className={`inline-flex min-h-11 items-center gap-2 self-start text-sm ${LINK}`}
+          >
+            <GithubMark className="size-4" />
+            github.com/robertojmm/meal-today
+          </a>
         </Panel>
 
         <Panel title={t('about.avatarsTitle')}>

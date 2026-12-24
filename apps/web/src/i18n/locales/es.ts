@@ -334,6 +334,9 @@ export const es = {
       'Desde <account>Cuenta</account> puedes descargar todos tus datos y borrar tu cuenta cuando quieras. Para corregirlos, oponerte o cualquier otro derecho del RGPD, escribe al correo de arriba.',
     complaint:
       'Si no te convence la respuesta, puedes reclamar ante la <aepd>Agencia Española de Protección de Datos</aepd>.',
+    openSourceTitle: 'Código abierto',
+    openSource:
+      'Meal today es de código abierto, con licencia MIT. Puedes ver cómo está hecho, desde la sincronización sin conexión hasta esta página, y comprobar que hace lo que aquí se cuenta.',
     avatarsTitle: 'Las caras',
     avatars:
       'Las caras se dibujan en tu dispositivo con DiceBear: el estilo boceto es Notionists, de Zoish, y el estilo ilustración es Lorelei, de Lisa Wischofsky. Los dos son de dominio público (CC0).',

@@ -331,6 +331,9 @@ export const en: Translations = {
       'In <account>Account</account> you can download all your data and delete your account whenever you like. To correct it, object or any other GDPR right, write to the address above.',
     complaint:
       'If the answer does not convince you, you can complain to the <aepd>Spanish Data Protection Agency</aepd> (AEPD).',
+    openSourceTitle: 'Open source',
+    openSource:
+      'Meal today is open source, under the MIT licence. You can see how it is made, from syncing offline to this very page, and check that it does what is told here.',
     avatarsTitle: 'The faces',
     avatars:
       'Faces are drawn on your device with DiceBear: the sketch style is Notionists, by Zoish, and the illustration style is Lorelei, by Lisa Wischofsky. Both are in the public domain (CC0).',
